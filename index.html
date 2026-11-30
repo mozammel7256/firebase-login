@@ -23,7 +23,7 @@ h1,.pct,.big,.score{font-family:"Baloo Da 2",sans-serif;font-weight:800}
 .coin:before{content:"";position:absolute;inset:11%;border-radius:50%;border:3px dashed rgba(122,67,0,.45)}
 @keyframes flip{from{transform:rotateY(540deg) scale(.4);opacity:0}to{transform:none;opacity:1}}
 .pct{font-size:2rem;line-height:1;margin:0}.msg{color:var(--muted);margin:8px 0}
-#home{max-width:480px;margin:auto;padding:16px 16px 105px}
+#auth-screen{max-width:430px;margin:0 auto;min-height:100vh;padding:24px 20px;display:flex;flex-direction:column;justify-content:center}#auth-screen .auth-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 12px 35px rgba(0,0,0,.08)}#auth-screen h1{text-align:center;font-size:2rem;margin:0}#auth-screen .auth-sub{text-align:center;color:var(--muted);margin:3px 0 22px}#auth-screen .auth-tabs{display:flex;gap:8px;margin-bottom:18px}#auth-screen .auth-tabs button{flex:1;border:0;border-radius:12px;padding:10px;background:var(--bg1);color:var(--ink);font:600 1rem "Hind Siliguri";cursor:pointer}#auth-screen .auth-tabs button.active{background:var(--ink);color:var(--bg2)}#auth-screen .auth-submit{width:100%;margin-top:18px;background:linear-gradient(135deg,var(--coin1),var(--coin2));color:#3b2400;font-weight:800}#auth-error{color:#d6336c;min-height:1.4em;margin:10px 0 0;font-size:.9rem}#auth-screen .auth-foot{text-align:center;color:var(--muted);font-size:.82rem;margin:14px 0 0}#home{max-width:480px;margin:auto;padding:16px 16px 105px}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.top h1{font-size:1.6rem;margin:0}
 .demo{font-size:.8rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
@@ -49,7 +49,18 @@ h2{font:800 1.35rem "Baloo Da 2";margin:18px 0 10px}
 </style>
 </head>
 <body>
-<main id="loader">
+<section id="auth-screen">
+<div class="auth-card">
+<h1>Tap Win Koro</h1><p class="auth-sub">আপনার অ্যাকাউন্টে প্রবেশ করুন</p>
+<div class="auth-tabs"><button type="button" id="tab-login" class="active">লগইন</button><button type="button" id="tab-register">রেজিস্টার</button></div>
+<form id="auth-form">
+<div id="name-wrap" hidden><label class="lbl" for="auth-name">আপনার নাম</label><input class="inp" id="auth-name" maxlength="40" autocomplete="name" placeholder="আপনার নাম লিখুন"></div>
+<label class="lbl" for="auth-phone">মোবাইল নম্বর</label><input class="inp" id="auth-phone" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="01XXXXXXXXX" required>
+<label class="lbl" for="auth-password">পাসওয়ার্ড</label><input class="inp" id="auth-password" type="password" minlength="6" autocomplete="current-password" placeholder="কমপক্ষে ৬ অক্ষর" required>
+<button class="btn auth-submit" id="auth-submit" type="submit">লগইন করুন</button><p id="auth-error" role="alert"></p>
+</form><p class="auth-foot">আপনার তথ্য Firebase Authentication-এ সংরক্ষিত হবে।</p>
+</div></section>
+<main id="loader" hidden>
 <h1>Tap Win Koro</h1><p class="sub">ট্যাপ করুন, পয়েন্ট জিতুন</p>
 <div class="stage"><svg class="ring" viewBox="0 0 260 260" aria-hidden="true"><circle class="track" cx="130" cy="130" r="110"/><circle class="bar" id="bar" cx="130" cy="130" r="110"/></svg><div class="coin">TW</div></div>
 <p class="pct" id="pct">০%</p><p class="msg" id="msg">লোড হচ্ছে…</p>
@@ -65,7 +76,7 @@ h2{font:800 1.35rem "Baloo Da 2";margin:18px 0 10px}
 <div class="view" id="v-tasks" hidden><h2>টাস্ক</h2><div class="card"><ul class="list" id="task-list"></ul></div><p class="note">এগুলো পরীক্ষামূলক ডেমো টাস্ক; বাস্তবে বিজ্ঞাপন বা ভিডিও যাচাই করা হয় না।</p></div>
 <div class="view" id="v-refer" hidden><h2>বন্ধুকে রেফার করুন</h2><div class="card"><p class="note">রেফার কোডটি বন্ধুর সঙ্গে শেয়ার করুন। রেফার বোনাস এখনো ডেমো।</p><div class="row"><div class="code" id="h-code">TWK-4821</div><button class="btn dark" id="h-copy">কপি করুন</button></div></div></div>
 <div class="view" id="v-withdraw" hidden><h2>টাকা তুলুন</h2><div class="card"><p class="note">আপনার ব্যালেন্স: <b id="w-bal">৳০.০০</b></p><label class="lbl" for="w-method">পেমেন্ট মাধ্যম</label><select id="w-method" class="inp"><option>বিকাশ</option><option>নগদ</option><option>রকেট</option></select><label class="lbl" for="w-num">মোবাইল নম্বর</label><input id="w-num" class="inp" type="tel" maxlength="11" placeholder="01XXXXXXXXX"><label class="lbl" for="w-amt">কত টাকা তুলবেন</label><input id="w-amt" class="inp" type="number" min="1" step="any" placeholder="টাকার পরিমাণ"><button class="btn dark" id="w-go" style="width:100%;margin-top:14px">উইথড্র রিকোয়েস্ট</button><p id="w-err" role="alert"></p></div><h2>আগের রিকোয়েস্ট</h2><div class="card"><ul class="list" id="w-hist"></ul></div><p class="note">উইথড্র ব্যবস্থা বর্তমানে শুধু ডেমো; কোনো টাকা পাঠানো হয় না।</p></div>
-<div class="view" id="v-account" hidden><h2>মাই একাউন্ট</h2><div class="card acc"><div class="avatar" id="a-av">ক</div><div class="grow"><label class="lbl" for="a-name">আপনার নাম</label><input id="a-name" class="inp" maxlength="30" placeholder="নাম লিখুন"></div></div><div class="stats"><div class="card"><b id="a-bal">৳০</b><span>ব্যালেন্স</span></div><div class="card"><b id="a-total">৳০</b><span>মোট আয়</span></div><div class="card"><b id="a-tasks">০</b><span>মোট টাস্ক</span></div></div><div class="card"><button class="go2" id="a-wd">টাকা তুলুন</button></div></div>
+<div class="view" id="v-account" hidden><h2>মাই একাউন্ট</h2><div class="card acc"><div class="avatar" id="a-av">ক</div><div class="grow"><label class="lbl" for="a-name">আপনার নাম</label><input id="a-name" class="inp" maxlength="30" placeholder="নাম লিখুন"></div></div><div class="stats"><div class="card"><b id="a-bal">৳০</b><span>ব্যালেন্স</span></div><div class="card"><b id="a-total">৳০</b><span>মোট আয়</span></div><div class="card"><b id="a-tasks">০</b><span>মোট টাস্ক</span></div></div><div class="card"><button class="go2" id="a-wd">টাকা তুলুন</button> <button class="go2" id="auth-logout" style="margin-left:8px">লগআউট</button></div></div>
 <div class="toast" id="toast" role="status"></div>
 <nav class="nav" aria-label="মেনু"><button data-go="home" class="on">⌂<br>হোম</button><button data-go="tasks">▤<br>টাস্ক</button><button data-go="refer">♧<br>রেফার</button><button data-go="account">☺<br>মাই একাউন্ট</button></nav>
 </section>
@@ -94,8 +105,38 @@ $("w-go").onclick=()=>{const num=$("w-num").value.replace(/\D/g,""),amt=Number($
 $("a-name").oninput=e=>{st.name=e.target.value;$("a-av").textContent=st.name.trim().charAt(0)||"ক";save()};
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>go(b.dataset.go));window.addEventListener("hashchange",show);
 renderAll();show();
-let p=0;const bar=$("bar"),pct=$("pct"),msg=$("msg");const loaderTimer=setInterval(()=>{p=Math.min(100,p+5);bar.style.strokeDashoffset=691.15*(1-p/100);pct.textContent=bn(p)+"%";msg.textContent=p<35?"লোড হচ্ছে…":p<70?"টাস্ক সাজানো হচ্ছে…":p<100?"প্রায় শেষ!":"সব প্রস্তুত!";if(p===100){clearInterval(loaderTimer);setTimeout(()=>{$("loader").hidden=true;$("home").hidden=false;document.body.style.minHeight="100vh"},350)}},50);
+
 })();
 </script>
-</body>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+(function(){
+const firebaseConfig={apiKey:"AIzaSyC42QyNDbsdg7BOMKg6hQyEmp6pQpwxfmw",authDomain:"tap-win-kore.firebaseapp.com",databaseURL:"https://tap-win-kore-default-rtdb.firebaseio.com",projectId:"tap-win-kore",storageBucket:"tap-win-kore.firebasestorage.app",messagingSenderId:"181635661498",appId:"1:181635661498:web:dcae49fb637909c3494c83",measurementId:"G-8MVJYQR8TH"};
+if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();let mode="login";
+const $=id=>document.getElementById(id);
+function setMode(m){mode=m;$("tab-login").classList.toggle("active",m==="login");$("tab-register").classList.toggle("active",m==="register");$("name-wrap").hidden=m!=="register";$("auth-submit").textContent=m==="login"?"লগইন করুন":"রেজিস্টার করুন";$("auth-password").autocomplete=m==="login"?"current-password":"new-password";$("auth-error").textContent="";}
+$("tab-login").onclick=()=>setMode("login");$("tab-register").onclick=()=>setMode("register");
+function emailForPhone(phone){return phone+"@tapwinkoro.local";}
+$("auth-form").addEventListener("submit",async e=>{
+e.preventDefault();const phone=$("auth-phone").value.replace(/\D/g,""),password=$("auth-password").value,name=$("auth-name").value.trim();$("auth-error").textContent="";
+if(!/^01[3-9]\d{8}$/.test(phone)){$("auth-error").textContent="সঠিক ১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর দিন।";return;}
+if(password.length<6){$("auth-error").textContent="পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";return;}
+if(mode==="register"&&!name){$("auth-error").textContent="আপনার নাম লিখুন।";return;}
+$("auth-submit").disabled=true;$("auth-submit").textContent="অপেক্ষা করুন…";
+try{
+if(mode==="register"){const cred=await auth.createUserWithEmailAndPassword(emailForPhone(phone),password);await cred.user.updateProfile({displayName:name});}
+else{await auth.signInWithEmailAndPassword(emailForPhone(phone),password);}
+}catch(err){const messages={"auth/email-already-in-use":"এই নম্বর দিয়ে আগে অ্যাকাউন্ট খোলা হয়েছে। লগইন করুন।","auth/invalid-credential":"মোবাইল নম্বর অথবা পাসওয়ার্ড সঠিক নয়।","auth/user-not-found":"এই নম্বরে অ্যাকাউন্ট নেই। আগে রেজিস্টার করুন।","auth/wrong-password":"পাসওয়ার্ড সঠিক নয়।","auth/weak-password":"আরও শক্তিশালী পাসওয়ার্ড দিন।","auth/too-many-requests":"অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে চেষ্টা করুন।","auth/network-request-failed":"ইন্টারনেট সংযোগ পরীক্ষা করুন।"};$("auth-error").textContent=messages[err.code]||("সমস্যা হয়েছে: "+err.message);}
+finally{$("auth-submit").disabled=false;$("auth-submit").textContent=mode==="login"?"লগইন করুন":"রেজিস্টার করুন";}
+});
+auth.onAuthStateChanged(user=>{
+$("auth-screen").hidden=!!user;$("loader").hidden=true;$("home").hidden=!user;
+if(user){const profileName=user.displayName||"";const nameBox=document.getElementById("a-name");if(nameBox&&profileName&&!nameBox.value){nameBox.value=profileName;nameBox.dispatchEvent(new Event("input"));}}
+});
+document.addEventListener("click",e=>{if(e.target&&e.target.id==="auth-logout")auth.signOut();});
+})();
+</script>\n</body>
 </html>
