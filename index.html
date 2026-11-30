@@ -85,10 +85,17 @@ h2{font:800 1.35rem "Baloo Da 2";margin:18px 0 10px}
 (function(){
 const $=id=>document.getElementById(id), bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
 const KEY="twk_demo_v2", today=new Date().toLocaleDateString("en-CA");
-let st={bal:0,earn:0,total:0,done:[],bonus:false,day:today,hist:[],name:"",ad:0,yt:0,tcount:0};
-try{const old=JSON.parse(localStorage.getItem(KEY)||"null");if(old&&typeof old.bal==="number")st={...st,...old}}catch(e){}
+const blankState=()=>({bal:0,earn:0,total:0,done:[],bonus:false,day:today,hist:[],name:"",ad:0,yt:0,tcount:0});
+let st=blankState(), activeStorageKey=null;
+function loadAccountState(uid){
+activeStorageKey=KEY+"_"+uid;
+st=blankState();
+try{const old=JSON.parse(localStorage.getItem(activeStorageKey)||"null");if(old&&typeof old.bal==="number")st={...st,...old}}catch(e){}
 if(st.day!==today){st.earn=0;st.done=[];st.bonus=false;st.ad=0;st.yt=0;st.day=today}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+renderAll();
+}
+window.setTapWinUser=loadAccountState;
+const save=()=>{if(!activeStorageKey)return;try{localStorage.setItem(activeStorageKey,JSON.stringify(st))}catch(e){}};
 const money=n=>"৳"+bn(Number(n||0).toFixed(2));
 let toastTimer;
 function toast(s){$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2200)}
@@ -136,7 +143,7 @@ finally{$("auth-submit").disabled=false;$("auth-submit").textContent=mode==="log
 });
 auth.onAuthStateChanged(async user=>{
 $("auth-screen").hidden=!!user;$("loader").hidden=true;$("home").hidden=!user;
-if(user){const profileName=user.displayName||"";const nameBox=document.getElementById("a-name");if(nameBox&&profileName&&!nameBox.value){nameBox.value=profileName;nameBox.dispatchEvent(new Event("input"));}
+if(user){window.setTapWinUser(user.uid);const profileName=user.displayName||"";const nameBox=document.getElementById("a-name");if(nameBox&&profileName&&!nameBox.value){nameBox.value=profileName;nameBox.dispatchEvent(new Event("input"));}
 const phone=(user.email||"").split("@")[0];try{await db.ref("users/"+user.uid+"/profile").update({name:profileName||"ইউজার",phone:phone,lastLoginAt:Date.now()});}catch(err){console.warn("User profile sync failed",err);}
 }
 });
