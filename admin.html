@@ -12,9 +12,9 @@
 <h1>Tap Win Koro — Admin Panel</h1>
 <div id="login" class="card">
 <h2>Admin Login</h2>
-<p class="muted">আপনার Tap Win Koro অ্যাকাউন্টের মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে লগইন করুন।</p>
+<p class="muted">আপনার Admin অনুমোদিত Gmail ও পাসওয়ার্ড দিয়ে লগইন করুন।</p>
 <form id="loginForm">
-<label>মোবাইল নম্বর</label><input id="phone" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX" required>
+<label>Gmail</label><input id="email" type="email" autocomplete="username" placeholder="আপনার Gmail লিখুন" required>
 <label>পাসওয়ার্ড</label><input id="password" type="password" required>
 <button type="submit" id="loginBtn">লগইন</button>
 </form><p id="loginError" class="error" role="alert"></p>
@@ -38,10 +38,9 @@ const config={apiKey:"AIzaSyC42QyNDbsdg7BOMKg6hQyEmp6pQpwxfmw",authDomain:"tap-w
 if(!firebase.apps.length)firebase.initializeApp(config);
 const auth=firebase.auth(),db=firebase.database(),$=id=>document.getElementById(id);
 let verifiedAdmin=false;
-const emailForPhone=p=>p+"@tapwinkoro.local";
 function showTab(name){["users","tasks","withdrawals"].forEach(x=>$(x).hidden=x!==name);if(name==="users")loadUsers();if(name==="tasks")loadTasks();if(name==="withdrawals")loadWithdrawals()}
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
-$("loginForm").onsubmit=async e=>{e.preventDefault();$("loginError").textContent="";$("loginBtn").disabled=true;try{const p=$("phone").value.replace(/\D/g,"");if(!/^01[3-9]\d{8}$/.test(p))throw Error("সঠিক ১১ সংখ্যার নম্বর দিন।");await auth.signInWithEmailAndPassword(emailForPhone(p),$("password").value); }catch(err){$("loginError").textContent=err.code==="auth/invalid-credential"?"নম্বর বা পাসওয়ার্ড ভুল।":err.message;}finally{$("loginBtn").disabled=false}};
+$("loginForm").onsubmit=async e=>{e.preventDefault();$("loginError").textContent="";$("loginBtn").disabled=true;try{const email=$("email").value.trim();await auth.signInWithEmailAndPassword(email,$("password").value); }catch(err){$("loginError").textContent=err.code==="auth/invalid-credential"?"নম্বর বা পাসওয়ার্ড ভুল।":err.message;}finally{$("loginBtn").disabled=false}};
 auth.onAuthStateChanged(async user=>{verifiedAdmin=false;if(!user){$("login").hidden=false;$("app").hidden=true;return;}try{const snap=await db.ref("admins/"+user.uid+"/enabled").once("value");if(snap.val()!==true){await auth.signOut();$("loginError").textContent="এই অ্যাকাউন্টে Admin অনুমতি নেই।";return;}verifiedAdmin=true;$("login").hidden=true;$("app").hidden=false;$("adminLabel").textContent="Admin: "+(user.displayName||user.uid);showTab("users");}catch(e){await auth.signOut();$("loginError").textContent="Admin যাচাই করা যায়নি। Rules পরীক্ষা করুন।";}});
 $("logout").onclick=()=>auth.signOut();
 function requireAdmin(){if(!verifiedAdmin)throw Error("Admin লগইন প্রয়োজন।")}
