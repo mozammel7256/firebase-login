@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tap Win Koro — Admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3efff;color:#24164f;font-family:Arial,sans-serif}main{max-width:720px;margin:auto;padding:18px}h1{font-size:25px}.card{background:white;border:1px solid #ddd5f5;border-radius:16px;padding:16px;margin:14px 0}input,button{font:inherit;padding:11px;border-radius:10px;border:1px solid #cfc5e8}input{width:100%;margin:6px 0 12px}button{background:#392477;color:white;border:0;cursor:pointer;margin:4px}button.secondary{background:#eee8ff;color:#24164f}button.danger{background:#b42345}small,.muted{color:#665a88}#app[hidden],#login[hidden]{display:none!important}.item{border-top:1px solid #eee;padding:12px 0}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row input{flex:1;min-width:120px}.error{color:#b42345;min-height:22px}nav{display:flex;flex-wrap:wrap;gap:5px}section[hidden]{display:none!important}label{display:block;font-weight:bold;margin-top:8px}
+</style>
+</head>
+<body><main>
+<h1>Tap Win Koro — Admin Panel</h1>
+<div id="login" class="card">
+<h2>Admin Login</h2>
+<p class="muted">আপনার Tap Win Koro অ্যাকাউন্টের মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে লগইন করুন।</p>
+<form id="loginForm">
+<label>মোবাইল নম্বর</label><input id="phone" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX" required>
+<label>পাসওয়ার্ড</label><input id="password" type="password" required>
+<button type="submit" id="loginBtn">লগইন</button>
+</form><p id="loginError" class="error" role="alert"></p>
+</div>
+<div id="app" hidden>
+<div class="card row"><strong id="adminLabel">Admin</strong><span style="flex:1"></span><button class="danger" id="logout">লগআউট</button></div>
+<nav class="card">
+<button data-tab="users">ইউজার</button><button data-tab="tasks">টাস্ক</button><button data-tab="withdrawals">উইথড্র</button>
+</nav>
+<section id="users" class="card" hidden><h2>ইউজার তালিকা</h2><p class="muted">ইউজার অ্যাপ Firebase-এ প্রোফাইল/ব্যালেন্স সংরক্ষণ শুরু করলে এখানে দেখা যাবে।</p><div id="userList">লোড হচ্ছে…</div></section>
+<section id="tasks" class="card" hidden><h2>টাস্ক নিয়ন্ত্রণ</h2><label>টাস্কের নাম</label><input id="taskTitle" placeholder="যেমন: ভিডিও দেখুন"><label>পুরস্কার (৳)</label><input id="taskReward" type="number" min="0" step="0.01" placeholder="2"><button id="addTask">টাস্ক যোগ করুন</button><p id="taskError" class="error"></p><div id="taskList"></div></section>
+<section id="withdrawals" class="card" hidden><h2>উইথড্র রিকোয়েস্ট</h2><div id="withdrawList">এখনো Firebase-এ কোনো রিকোয়েস্ট সংরক্ষিত নেই।</div></section>
+<p class="muted">নোট: এই প্যানেল Admin UID যাচাই করে। ব্যালেন্স/উইথড্র ব্যবস্থার জন্য ইউজার অ্যাপের Firebase সংযোগও প্রয়োজন।</p>
+</div></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+(function(){
+const config={apiKey:"AIzaSyC42QyNDbsdg7BOMKg6hQyEmp6pQpwxfmw",authDomain:"tap-win-kore.firebaseapp.com",databaseURL:"https://tap-win-kore-default-rtdb.firebaseio.com",projectId:"tap-win-kore",storageBucket:"tap-win-kore.firebasestorage.app",messagingSenderId:"181635661498",appId:"1:181635661498:web:dcae49fb637909c3494c83"};
+if(!firebase.apps.length)firebase.initializeApp(config);
+const auth=firebase.auth(),db=firebase.database(),$=id=>document.getElementById(id);
+let verifiedAdmin=false;
+const emailForPhone=p=>p+"@tapwinkoro.local";
+function showTab(name){["users","tasks","withdrawals"].forEach(x=>$(x).hidden=x!==name);if(name==="users")loadUsers();if(name==="tasks")loadTasks();if(name==="withdrawals")loadWithdrawals()}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$("loginForm").onsubmit=async e=>{e.preventDefault();$("loginError").textContent="";$("loginBtn").disabled=true;try{const p=$("phone").value.replace(/\D/g,"");if(!/^01[3-9]\d{8}$/.test(p))throw Error("সঠিক ১১ সংখ্যার নম্বর দিন।");await auth.signInWithEmailAndPassword(emailForPhone(p),$("password").value); }catch(err){$("loginError").textContent=err.code==="auth/invalid-credential"?"নম্বর বা পাসওয়ার্ড ভুল।":err.message;}finally{$("loginBtn").disabled=false}};
+auth.onAuthStateChanged(async user=>{verifiedAdmin=false;if(!user){$("login").hidden=false;$("app").hidden=true;return;}try{const snap=await db.ref("admins/"+user.uid+"/enabled").once("value");if(snap.val()!==true){await auth.signOut();$("loginError").textContent="এই অ্যাকাউন্টে Admin অনুমতি নেই।";return;}verifiedAdmin=true;$("login").hidden=true;$("app").hidden=false;$("adminLabel").textContent="Admin: "+(user.displayName||user.uid);showTab("users");}catch(e){await auth.signOut();$("loginError").textContent="Admin যাচাই করা যায়নি। Rules পরীক্ষা করুন।";}});
+$("logout").onclick=()=>auth.signOut();
+function requireAdmin(){if(!verifiedAdmin)throw Error("Admin লগইন প্রয়োজন।")}
+async function loadTasks(){try{requireAdmin();const snap=await db.ref("tasks").once("value"),data=snap.val()||{};$("taskList").innerHTML="";Object.keys(data).forEach(id=>{const d=data[id],el=document.createElement("div");el.className="item";const t=document.createElement("b");t.textContent=d.title||id;const s=document.createElement("span");s.textContent=" — ৳"+(d.reward||0);const del=document.createElement("button");del.className="danger";del.textContent="মুছুন";del.onclick=async()=>{if(confirm("এই টাস্ক মুছবেন?")){await db.ref("tasks/"+id).remove();loadTasks()}};el.append(t,s,del);$("taskList").append(el)});if(!Object.keys(data).length)$("taskList").textContent="এখনো কোনো টাস্ক নেই।";}catch(e){$("taskError").textContent=e.message}}
+$("addTask").onclick=async()=>{try{requireAdmin();const title=$("taskTitle").value.trim(),reward=Number($("taskReward").value);if(!title||!Number.isFinite(reward)||reward<0)throw Error("টাস্কের নাম ও সঠিক পুরস্কার লিখুন।");await db.ref("tasks").push({title,reward,active:true,createdAt:Date.now()});$("taskTitle").value="";$("taskReward").value="";$("taskError").textContent="টাস্ক যোগ হয়েছে।";loadTasks()}catch(e){$("taskError").textContent=e.message}};
+async function loadUsers(){try{requireAdmin();const snap=await db.ref("users").once("value"),data=snap.val()||{};$("userList").innerHTML="";Object.keys(data).forEach(uid=>{const u=data[uid]||{},el=document.createElement("div");el.className="item";const name=document.createElement("b");name.textContent=u.name||u.phone||uid;const bal=document.createElement("p");bal.textContent="ব্যালেন্স: ৳"+(Number(u.balance)||0);const input=document.createElement("input");input.type="number";input.min="0";input.step="0.01";input.value=Number(u.balance)||0;const save=document.createElement("button");save.textContent="ব্যালেন্স সংরক্ষণ";save.onclick=async()=>{const n=Number(input.value);if(!Number.isFinite(n)||n<0)return alert("সঠিক ব্যালেন্স লিখুন");await db.ref("users/"+uid+"/balance").set(n);loadUsers()};el.append(name,bal,input,save);$("userList").append(el)});if(!Object.keys(data).length)$("userList").textContent="এখনো কোনো ইউজার প্রোফাইল Firebase-এ নেই।";}catch(e){$("userList").textContent=e.message}}
+async function loadWithdrawals(){try{requireAdmin();const snap=await db.ref("withdrawals").once("value"),data=snap.val()||{};$("withdrawList").innerHTML="";Object.keys(data).forEach(id=>{const w=data[id]||{},el=document.createElement("div");el.className="item";const info=document.createElement("p");info.textContent="৳"+(w.amount||0)+" · "+(w.method||"")+" · "+(w.phone||"")+" · "+(w.status||"pending");el.append(info);$("withdrawList").append(el)});if(!Object.keys(data).length)$("withdrawList").textContent="এখনো কোনো উইথড্র রিকোয়েস্ট নেই।"}catch(e){$("withdrawList").textContent="লোড করা যায়নি: "+e.message}}
+})();
+</script></body></html>
