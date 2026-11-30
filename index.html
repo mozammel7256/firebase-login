@@ -146,7 +146,18 @@ let balanceRef=null;
 auth.onAuthStateChanged(async user=>{
 if(balanceRef){balanceRef.off();balanceRef=null;}
 $("auth-screen").hidden=!!user;$("loader").hidden=true;$("home").hidden=!user;
-if(user){window.setTapWinUser(user.uid);balanceRef=db.ref("users/"+user.uid+"/balance");balanceRef.on("value",snap=>window.setTapWinBalance(snap.val()),err=>console.warn("Balance sync failed",err));const profileName=user.displayName||"";const nameBox=document.getElementById("a-name");if(nameBox&&profileName&&!nameBox.value){nameBox.value=profileName;nameBox.dispatchEvent(new Event("input"));}
+if(user){
+window.setTapWinUser(user.uid);
+balanceRef=db.ref("users/"+user.uid+"/balance");
+balanceRef.on("value",snap=>{
+const value=snap.val();
+console.log("Firebase balance loaded:",user.uid,value);
+window.setTapWinBalance(value===null?0:value);
+},err=>{
+console.error("Firebase balance read failed:",err);
+alert("Firebase ব্যালেন্স লোড হয়নি। Database Rules পরীক্ষা করুন: "+err.message);
+});
+const profileName=user.displayName||"";const nameBox=document.getElementById("a-name");if(nameBox&&profileName&&!nameBox.value){nameBox.value=profileName;nameBox.dispatchEvent(new Event("input"));}
 const phone=(user.email||"").split("@")[0];try{await db.ref("users/"+user.uid+"/profile").update({name:profileName||"ইউজার",phone:phone,lastLoginAt:Date.now()});}catch(err){console.warn("User profile sync failed",err);}
 }
 });
