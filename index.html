@@ -166,8 +166,8 @@ const profileSnap=await db.ref("users/"+user.uid+"/profile").once("value");
 const profile=profileSnap.val()||{};
 if(!profileName&&profile.name&&profile.name!=="ইউজার")profileName=profile.name;
 if(profileName)window.setTapWinName(profileName);
-const phone=(user.email||"").split("@")[0];
-await db.ref("users/"+user.uid+"/profile").update({name:profileName||profile.name||"ইউজার",phone:phone,lastLoginAt:Date.now()});
+const email=user.email||"";
+await db.ref("users/"+user.uid+"/profile").update({name:profileName||profile.name||"ইউজার",email:email,lastLoginAt:Date.now()});
 }catch(err){console.warn("User profile sync failed",err);}
 
 }
