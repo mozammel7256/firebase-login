@@ -112,11 +112,12 @@ renderAll();show();
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 (function(){
 const firebaseConfig={apiKey:"AIzaSyC42QyNDbsdg7BOMKg6hQyEmp6pQpwxfmw",authDomain:"tap-win-kore.firebaseapp.com",databaseURL:"https://tap-win-kore-default-rtdb.firebaseio.com",projectId:"tap-win-kore",storageBucket:"tap-win-kore.firebasestorage.app",messagingSenderId:"181635661498",appId:"1:181635661498:web:dcae49fb637909c3494c83",measurementId:"G-8MVJYQR8TH"};
 if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth();let mode="login";
+const auth=firebase.auth(),db=firebase.database();let mode="login";
 const $=id=>document.getElementById(id);
 function setMode(m){mode=m;$("tab-login").classList.toggle("active",m==="login");$("tab-register").classList.toggle("active",m==="register");$("name-wrap").hidden=m!=="register";$("auth-submit").textContent=m==="login"?"লগইন করুন":"রেজিস্টার করুন";$("auth-password").autocomplete=m==="login"?"current-password":"new-password";$("auth-error").textContent="";}
 $("tab-login").onclick=()=>setMode("login");$("tab-register").onclick=()=>setMode("register");
@@ -133,9 +134,11 @@ else{await auth.signInWithEmailAndPassword(emailForPhone(phone),password);}
 }catch(err){const messages={"auth/email-already-in-use":"এই নম্বর দিয়ে আগে অ্যাকাউন্ট খোলা হয়েছে। লগইন করুন।","auth/invalid-credential":"মোবাইল নম্বর অথবা পাসওয়ার্ড সঠিক নয়।","auth/user-not-found":"এই নম্বরে অ্যাকাউন্ট নেই। আগে রেজিস্টার করুন।","auth/wrong-password":"পাসওয়ার্ড সঠিক নয়।","auth/weak-password":"আরও শক্তিশালী পাসওয়ার্ড দিন।","auth/too-many-requests":"অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে চেষ্টা করুন।","auth/network-request-failed":"ইন্টারনেট সংযোগ পরীক্ষা করুন।"};$("auth-error").textContent=messages[err.code]||("সমস্যা হয়েছে: "+err.message);}
 finally{$("auth-submit").disabled=false;$("auth-submit").textContent=mode==="login"?"লগইন করুন":"রেজিস্টার করুন";}
 });
-auth.onAuthStateChanged(user=>{
+auth.onAuthStateChanged(async user=>{
 $("auth-screen").hidden=!!user;$("loader").hidden=true;$("home").hidden=!user;
-if(user){const profileName=user.displayName||"";const nameBox=document.getElementById("a-name");if(nameBox&&profileName&&!nameBox.value){nameBox.value=profileName;nameBox.dispatchEvent(new Event("input"));}}
+if(user){const profileName=user.displayName||"";const nameBox=document.getElementById("a-name");if(nameBox&&profileName&&!nameBox.value){nameBox.value=profileName;nameBox.dispatchEvent(new Event("input"));}
+const phone=(user.email||"").split("@")[0];try{await db.ref("users/"+user.uid+"/profile").update({name:profileName||"ইউজার",phone:phone,lastLoginAt:Date.now()});}catch(err){console.warn("User profile sync failed",err);}
+}
 });
 document.addEventListener("click",e=>{if(e.target&&e.target.id==="auth-logout")auth.signOut();});
 })();
