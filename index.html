@@ -95,6 +95,7 @@ if(st.day!==today){st.earn=0;st.done=[];st.bonus=false;st.ad=0;st.yt=0;st.day=to
 renderAll();
 }
 window.setTapWinUser=loadAccountState;
+window.setTapWinName=value=>{st.name=String(value||"");save();renderAll()};
 window.setTapWinBalance=value=>{st.bal=Number(value)||0;save();renderAll()};
 const save=()=>{if(!activeStorageKey)return;try{localStorage.setItem(activeStorageKey,JSON.stringify(st))}catch(e){}};
 const money=n=>"৳"+bn(Number(n||0).toFixed(2));
@@ -158,8 +159,16 @@ window.setTapWinBalance(value===null?0:value);
 console.error("Firebase balance read failed:",err);
 alert("Firebase ব্যালেন্স লোড হয়নি। Database Rules পরীক্ষা করুন: "+err.message);
 });
-const profileName=user.displayName||"";const nameBox=document.getElementById("a-name");if(nameBox&&profileName&&!nameBox.value){nameBox.value=profileName;nameBox.dispatchEvent(new Event("input"));}
-const phone=(user.email||"").split("@")[0];try{await db.ref("users/"+user.uid+"/profile").update({name:profileName||"ইউজার",phone:phone,lastLoginAt:Date.now()});}catch(err){console.warn("User profile sync failed",err);}
+let profileName=user.displayName||"";
+try{
+const profileSnap=await db.ref("users/"+user.uid+"/profile").once("value");
+const profile=profileSnap.val()||{};
+if(!profileName&&profile.name&&profile.name!=="ইউজার")profileName=profile.name;
+if(profileName)window.setTapWinName(profileName);
+const phone=(user.email||"").split("@")[0];
+await db.ref("users/"+user.uid+"/profile").update({name:profileName||profile.name||"ইউজার",phone:phone,lastLoginAt:Date.now()});
+}catch(err){console.warn("User profile sync failed",err);}
+
 }
 });
 document.addEventListener("click",e=>{if(e.target&&e.target.id==="auth-logout")auth.signOut();});
