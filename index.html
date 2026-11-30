@@ -1,68 +1,101 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Firebase Login & Register</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tap Win Koro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;800&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:22px;display:grid;place-items:center;font-family:Arial,sans-serif;background:linear-gradient(135deg,#10234c,#2865cc)}
-.card{width:100%;max-width:390px;background:#fff;padding:26px;border-radius:20px;box-shadow:0 18px 45px #06153655}
-h1{margin:0 0 8px;text-align:center;color:#183b80;font-size:25px}.sub{text-align:center;color:#68748a;margin:0 0 22px}
-label{display:block;margin:14px 0 6px;color:#26344d;font-size:14px;font-weight:600}
-input{width:100%;padding:14px;border:1px solid #d7deea;border-radius:10px;font-size:16px}
-button{width:100%;padding:14px;border:0;border-radius:10px;background:#245bc5;color:white;font-size:16px;font-weight:700;margin-top:16px;cursor:pointer}
-button:disabled{opacity:.6}.switch{display:block;text-align:center;margin-top:18px;color:#245bc5;cursor:pointer}
-#message{min-height:22px;text-align:center;margin:14px 0 0;font-size:14px;line-height:1.5}
-.note{margin-top:18px;padding:11px;background:#f1f5ff;border-radius:9px;color:#44516a;font-size:12px;line-height:1.5}
+:root{--bg1:#f4f0ff;--bg2:#e2d9ff;--ink:#24164f;--muted:#5d4f8f;--coin1:#ffd34d;--coin2:#f5a300;--edge:#c97a00;--track:rgba(36,22,79,.14);--bar:#12b886;--glow:rgba(245,163,0,.3);--card:#fff;--line:rgba(36,22,79,.12);box-sizing:border-box}
+*,:before,:after{box-sizing:inherit}
+@media(prefers-color-scheme:dark){:root{--bg1:#2b1b74;--bg2:#120a35;--ink:#fff6dc;--muted:#b9acf0;--track:rgba(255,255,255,.16);--bar:#4ee3b5;--card:rgba(255,255,255,.08);--line:rgba(255,255,255,.14);--glow:rgba(255,200,60,.35)}}
+body{margin:0;min-height:100vh;color:var(--ink);background:radial-gradient(120% 90% at 50% 25%,var(--bg1),var(--bg2));font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif}
+#loader{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+h1,.pct,.big,.score{font-family:"Baloo Da 2",sans-serif;font-weight:800}
+#loader h1{font-size:clamp(2.2rem,9vw,3rem);line-height:1.05;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 25px}
+.stage{position:relative;width:clamp(200px,58vw,280px);aspect-ratio:1;margin:0 auto 22px}
+.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9;stroke-linecap:round}.track{stroke:var(--track)}.bar{stroke:var(--bar);stroke-dasharray:691.15;stroke-dashoffset:691.15;transition:stroke-dashoffset .1s linear}
+.coin{position:absolute;inset:11%;width:78%;height:78%;border-radius:50%;border:0;background:radial-gradient(circle at 32% 28%,#fff0a8 0,var(--coin1) 32%,var(--coin2) 100%);box-shadow:0 0 0 7px var(--edge),0 14px 40px var(--glow),inset 0 -8px 16px rgba(160,90,0,.35);display:grid;place-items:center;color:#7a4300;font:800 clamp(2.2rem,11vw,3.4rem) "Baloo Da 2";animation:flip 1.1s both}
+.coin:before{content:"";position:absolute;inset:11%;border-radius:50%;border:3px dashed rgba(122,67,0,.45)}
+@keyframes flip{from{transform:rotateY(540deg) scale(.4);opacity:0}to{transform:none;opacity:1}}
+.pct{font-size:2rem;line-height:1;margin:0}.msg{color:var(--muted);margin:8px 0}
+#home{max-width:480px;margin:auto;padding:16px 16px 105px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.top h1{font-size:1.6rem;margin:0}
+.demo{font-size:.8rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.wallet{background:linear-gradient(135deg,var(--coin1),var(--coin2));color:#2a1700;border:0;box-shadow:0 10px 28px var(--glow)}
+.big{font-size:2.6rem;line-height:1.1;margin:2px 0 12px}
+.row{display:flex;gap:10px;align-items:center}.btn{flex:1;border:0;border-radius:12px;padding:11px 12px;font:600 1rem "Hind Siliguri",sans-serif;cursor:pointer}
+.btn.dark{background:#2a1700;color:#fff3cf}.btn.light{background:rgba(255,255,255,.55);color:#2a1700}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.stats .card{margin:0;text-align:center;padding:12px 6px}.stats b{display:block;font:800 1.35rem "Baloo Da 2"}.stats span{font-size:.85rem;color:var(--muted)}
+h2{font:800 1.35rem "Baloo Da 2";margin:18px 0 10px}
+.go2{border:0;border-radius:999px;padding:8px 16px;font:600 .95rem "Hind Siliguri",sans-serif;background:var(--ink);color:var(--bg2);cursor:pointer}.go2:disabled{opacity:.5;cursor:default}
+.bonus,.task,.acc{display:flex;align-items:center;justify-content:space-between;gap:12px}.bonus b,.tinfo b{display:block}.bonus span,.note,.tinfo small{color:var(--muted);font-size:.92rem}
+.view[hidden],#home[hidden],#loader[hidden]{display:none}
+.list{list-style:none;margin:0;padding:0}.list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.list li:last-child{border:0}
+.list li span{color:var(--bar);font-size:.95rem}
+.code{flex:2;text-align:center;border:1px dashed var(--muted);border-radius:12px;padding:10px;font-weight:600;letter-spacing:.06em}
+.lbl{display:block;margin:12px 0 4px;font-weight:600}.inp{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg1);color:var(--ink);font:500 1rem "Hind Siliguri",sans-serif}
+#w-err{color:#d6336c;min-height:1.2em}.avatar{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--coin1),var(--coin2));color:#2a1700;font:800 1.6rem "Baloo Da 2";display:grid;place-items:center;flex:none}.grow{flex:1;min-width:0}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--bg2);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:10}
+.nav button{flex:1;max-width:120px;border:0;background:none;color:var(--ink);font:600 .85rem "Hind Siliguri";padding:8px 4px;cursor:pointer}.nav button.on{background:var(--card);border-radius:10px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg2);padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw;text-align:center}.toast.show{opacity:1}
+.ticon{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--coin1),var(--coin2));display:grid;place-items:center;color:#2a1700;font-size:1.3rem}.tinfo{flex:1;min-width:0}.tinfo span{display:block;color:var(--bar);font-weight:600}
+@media(prefers-reduced-motion:reduce){.coin,.bar,.toast{animation:none;transition:none}}
 </style>
 </head>
 <body>
-<main class="card">
-<h1 id="heading">লগইন</h1><p class="sub" id="subtitle">আপনার অ্যাকাউন্টে প্রবেশ করুন</p>
-<form id="authForm">
-<label for="email">ইমেইল</label><input id="email" type="email" placeholder="name@example.com" autocomplete="email" required>
-<label for="password">পাসওয়ার্ড</label><input id="password" type="password" placeholder="কমপক্ষে ৬ অক্ষর" minlength="6" autocomplete="current-password" required>
-<button id="submitBtn" type="submit">লগইন</button>
-</form>
-<span class="switch" id="switchMode">নতুন অ্যাকাউন্ট তৈরি করুন</span>
-<p id="message" role="status" aria-live="polite"></p>
-<div class="note">Firebase Email/Password Authentication ব্যবহার করা হচ্ছে। Firebase Console → Authentication → Sign-in method থেকে Email/Password চালু রাখুন।</div>
+<main id="loader">
+<h1>Tap Win Koro</h1><p class="sub">ট্যাপ করুন, পয়েন্ট জিতুন</p>
+<div class="stage"><svg class="ring" viewBox="0 0 260 260" aria-hidden="true"><circle class="track" cx="130" cy="130" r="110"/><circle class="bar" id="bar" cx="130" cy="130" r="110"/></svg><div class="coin">TW</div></div>
+<p class="pct" id="pct">০%</p><p class="msg" id="msg">লোড হচ্ছে…</p>
 </main>
-<script src="https://www.gstatic.com/firebasejs/12.0.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/12.0.0/firebase-auth-compat.js"></script>
+<section id="home" hidden>
+<div class="top"><h1>Tap Win Koro</h1><span class="demo">ডেমো</span></div>
+<div class="view" id="v-home">
+<div class="card wallet"><small>আপনার ব্যালেন্স</small><p class="big" id="h-bal">৳০.০০</p><div class="row"><button class="btn dark" id="h-wd">টাকা তুলুন</button><button class="btn light" id="h-sc">রেফার করুন</button></div></div>
+<div class="stats"><div class="card"><b id="h-earn">৳০</b><span>আজকের আয়</span></div><div class="card"><b id="h-done">০/৮</b><span>টাস্ক সম্পন্ন</span></div><div class="card"><b id="h-refcount">০</b><span>রেফার</span></div></div>
+<div class="card bonus"><div><b>ডেইলি বোনাস</b><span>প্রতিদিন একবার ফ্রি ৳১</span></div><button class="go2" id="h-bonus">বোনাস নিন</button></div>
+<h2>আজকের কাজ</h2><div class="card"><ul class="list" id="h-tasks"></ul></div>
+</div>
+<div class="view" id="v-tasks" hidden><h2>টাস্ক</h2><div class="card"><ul class="list" id="task-list"></ul></div><p class="note">এগুলো পরীক্ষামূলক ডেমো টাস্ক; বাস্তবে বিজ্ঞাপন বা ভিডিও যাচাই করা হয় না।</p></div>
+<div class="view" id="v-refer" hidden><h2>বন্ধুকে রেফার করুন</h2><div class="card"><p class="note">রেফার কোডটি বন্ধুর সঙ্গে শেয়ার করুন। রেফার বোনাস এখনো ডেমো।</p><div class="row"><div class="code" id="h-code">TWK-4821</div><button class="btn dark" id="h-copy">কপি করুন</button></div></div></div>
+<div class="view" id="v-withdraw" hidden><h2>টাকা তুলুন</h2><div class="card"><p class="note">আপনার ব্যালেন্স: <b id="w-bal">৳০.০০</b></p><label class="lbl" for="w-method">পেমেন্ট মাধ্যম</label><select id="w-method" class="inp"><option>বিকাশ</option><option>নগদ</option><option>রকেট</option></select><label class="lbl" for="w-num">মোবাইল নম্বর</label><input id="w-num" class="inp" type="tel" maxlength="11" placeholder="01XXXXXXXXX"><label class="lbl" for="w-amt">কত টাকা তুলবেন</label><input id="w-amt" class="inp" type="number" min="1" step="any" placeholder="টাকার পরিমাণ"><button class="btn dark" id="w-go" style="width:100%;margin-top:14px">উইথড্র রিকোয়েস্ট</button><p id="w-err" role="alert"></p></div><h2>আগের রিকোয়েস্ট</h2><div class="card"><ul class="list" id="w-hist"></ul></div><p class="note">উইথড্র ব্যবস্থা বর্তমানে শুধু ডেমো; কোনো টাকা পাঠানো হয় না।</p></div>
+<div class="view" id="v-account" hidden><h2>মাই একাউন্ট</h2><div class="card acc"><div class="avatar" id="a-av">ক</div><div class="grow"><label class="lbl" for="a-name">আপনার নাম</label><input id="a-name" class="inp" maxlength="30" placeholder="নাম লিখুন"></div></div><div class="stats"><div class="card"><b id="a-bal">৳০</b><span>ব্যালেন্স</span></div><div class="card"><b id="a-total">৳০</b><span>মোট আয়</span></div><div class="card"><b id="a-tasks">০</b><span>মোট টাস্ক</span></div></div><div class="card"><button class="go2" id="a-wd">টাকা তুলুন</button></div></div>
+<div class="toast" id="toast" role="status"></div>
+<nav class="nav" aria-label="মেনু"><button data-go="home" class="on">⌂<br>হোম</button><button data-go="tasks">▤<br>টাস্ক</button><button data-go="refer">♧<br>রেফার</button><button data-go="account">☺<br>মাই একাউন্ট</button></nav>
+</section>
 <script>
-const firebaseConfig={
-apiKey:"AIzaSyC42QyNDbsdg7BOMKg6hQyEmp6pQpwxfmw",
-authDomain:"tap-win-kore.firebaseapp.com",
-databaseURL:"https://tap-win-kore-default-rtdb.firebaseio.com",
-projectId:"tap-win-kore",
-storageBucket:"tap-win-kore.firebasestorage.app",
-messagingSenderId:"181635661498",
-appId:"1:181635661498:web:dcae49fb637909c3494c83",
-measurementId:"G-8MVJYQR8TH"
-};
-const form=document.getElementById("authForm"),emailInput=document.getElementById("email"),passwordInput=document.getElementById("password");
-const heading=document.getElementById("heading"),subtitle=document.getElementById("subtitle"),submitBtn=document.getElementById("submitBtn");
-const switchMode=document.getElementById("switchMode"),message=document.getElementById("message");
-let isRegister=false,auth=null;
-function showMessage(t,err=true){message.textContent=t;message.style.color=err?"#c62828":"#16803c"}
-function friendlyError(e){const m={
-"auth/invalid-email":"ইমেইল ঠিকভাবে লিখুন।","auth/user-not-found":"এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।",
-"auth/wrong-password":"পাসওয়ার্ড সঠিক নয়।","auth/invalid-credential":"ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।",
-"auth/email-already-in-use":"এই ইমেইল দিয়ে আগে থেকেই অ্যাকাউন্ট আছে।","auth/weak-password":"কমপক্ষে ৬ অক্ষরের শক্তিশালী পাসওয়ার্ড দিন।",
-"auth/operation-not-allowed":"Firebase Console থেকে Email/Password চালু করুন।",
-"auth/unauthorized-domain":"এই ডোমেইন Firebase Authentication-এর Authorized domains-এ যোগ করুন।",
-"auth/network-request-failed":"ইন্টারনেট সংযোগ পরীক্ষা করুন।","auth/too-many-requests":"কিছুক্ষণ পরে আবার চেষ্টা করুন।"};
-return m[e.code]||("সমস্যা হয়েছে: "+(e.message||"অজানা সমস্যা"))}
-function setMode(r){isRegister=r;heading.textContent=r?"নতুন অ্যাকাউন্ট":"লগইন";subtitle.textContent=r?"আপনার অ্যাকাউন্ট তৈরি করুন":"আপনার অ্যাকাউন্টে প্রবেশ করুন";submitBtn.textContent=r?"অ্যাকাউন্ট তৈরি করুন":"লগইন";passwordInput.autocomplete=r?"new-password":"current-password";switchMode.textContent=r?"আগে অ্যাকাউন্ট আছে? লগইন করুন":"নতুন অ্যাকাউন্ট তৈরি করুন";showMessage("",false)}
-switchMode.addEventListener("click",()=>setMode(!isRegister));
-try{firebase.initializeApp(firebaseConfig);auth=firebase.auth()}catch(e){showMessage("Firebase সেটআপে সমস্যা: "+e.message)}
-form.addEventListener("submit",async e=>{e.preventDefault();if(!auth){showMessage("Firebase চালু হয়নি। ইন্টারনেট পরীক্ষা করুন।");return}
-submitBtn.disabled=true;showMessage("অপেক্ষা করুন...",false);
-try{const email=emailInput.value.trim(),password=passwordInput.value;
-if(isRegister){await auth.createUserWithEmailAndPassword(email,password);showMessage("অ্যাকাউন্ট তৈরি হয়েছে এবং লগইন সম্পন্ন!",false)}
-else{await auth.signInWithEmailAndPassword(email,password);showMessage("লগইন সফল হয়েছে!",false)}
-}catch(err){showMessage(friendlyError(err))}finally{submitBtn.disabled=false}});
+(function(){
+const $=id=>document.getElementById(id), bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
+const KEY="twk_demo_v2", today=new Date().toLocaleDateString("en-CA");
+let st={bal:0,earn:0,total:0,done:[],bonus:false,day:today,hist:[],name:"",ad:0,yt:0,tcount:0};
+try{const old=JSON.parse(localStorage.getItem(KEY)||"null");if(old&&typeof old.bal==="number")st={...st,...old}}catch(e){}
+if(st.day!==today){st.earn=0;st.done=[];st.bonus=false;st.ad=0;st.yt=0;st.day=today}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const money=n=>"৳"+bn(Number(n||0).toFixed(2));
+let toastTimer;
+function toast(s){$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2200)}
+function earn(n){st.bal+=n;st.earn+=n;st.total+=n}
+const tasks=[{id:1,t:"ছোট ভিডিও দেখুন",r:2},{id:2,t:"অ্যাপ ঘুরে দেখুন",r:3},{id:3,t:"১ মিনিটের সার্ভে",r:5},{id:4,t:"ফেসবুক পেজ ফলো করুন",r:3},{id:5,t:"কয়েনে ১০ বার ট্যাপ করুন",r:1}];
+function renderTasks(){const ul=$("h-tasks"),ul2=$("task-list");ul.innerHTML="";ul2.innerHTML="";tasks.forEach(k=>{const done=st.done.includes(k.id),li=document.createElement("li");const info=document.createElement("div"),b=document.createElement("b"),sp=document.createElement("span"),btn=document.createElement("button");b.textContent=k.t;sp.textContent="+"+money(k.r);btn.className="go2";btn.textContent=done?"সম্পন্ন":"শুরু করুন";btn.disabled=done;info.append(b,sp);li.append(info,btn);btn.onclick=()=>{btn.disabled=true;btn.textContent="চলছে…";setTimeout(()=>{if(!st.done.includes(k.id)){st.done.push(k.id);st.tcount++;earn(k.r);save();renderAll();toast("+"+money(k.r)+" ডেমো পয়েন্ট যোগ হয়েছে")}},1800)};ul.append(li);ul2.append(li.cloneNode(true));});}
+function renderAll(){$("h-bal").textContent=money(st.bal);$("h-earn").textContent=money(st.earn);$("h-done").textContent=bn((st.ad||0)+(st.yt||0))+"/৮";$("h-bonus").disabled=st.bonus;$("h-bonus").textContent=st.bonus?"নেওয়া হয়েছে":"বোনাস নিন";$("a-bal").textContent=money(st.bal);$("a-total").textContent=money(st.total);$("a-tasks").textContent=bn(st.tcount);$("a-name").value=st.name||"";$("a-av").textContent=(st.name||"ক").trim().charAt(0)||"ক";renderTasks();renderWd();}
+function renderWd(){$("w-bal").textContent=money(st.bal);const ul=$("w-hist");ul.innerHTML="";if(!st.hist.length){const li=document.createElement("li");li.textContent="এখনো কোনো রিকোয়েস্ট নেই।";ul.append(li)}else st.hist.slice().reverse().forEach(h=>{const li=document.createElement("li"),d=document.createElement("div"),b=document.createElement("b"),s=document.createElement("span");b.textContent=money(h.a);s.textContent=h.m+" · ডেমো";d.append(b,s);li.append(d);ul.append(li)})}
+function show(){let page=(location.hash||"#home").slice(1),valid=["home","tasks","refer","withdraw","account"];if(!valid.includes(page))page="home";document.querySelectorAll(".view").forEach(v=>v.hidden=v.id!=="v-"+page);document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===page));if(page==="withdraw")renderWd();window.scrollTo(0,0)}
+function go(page){location.hash=page}
+$("h-bonus").onclick=()=>{if(st.bonus)return;st.bonus=true;earn(1);save();renderAll();toast("৳১ ডেমো বোনাস যোগ হয়েছে")};
+$("h-wd").onclick=$("a-wd").onclick=()=>go("withdraw");$("h-sc").onclick=()=>go("refer");
+$("h-copy").onclick=()=>{const code=$("h-code").textContent;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(code).then(()=>toast("কোড কপি হয়েছে")).catch(()=>toast("আপনার কোড: "+code));else toast("আপনার কোড: "+code)};
+$("w-go").onclick=()=>{const num=$("w-num").value.replace(/\D/g,""),amt=Number($("w-amt").value);$("w-err").textContent="";if(!/^01\d{9}$/.test(num)){$("w-err").textContent="সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন।";return}if(!(amt>0)){$("w-err").textContent="টাকার পরিমাণ লিখুন।";return}if(amt>st.bal){$("w-err").textContent="আপনার ব্যালেন্সে এত টাকা নেই।";return}st.bal-=amt;st.hist.push({a:amt,m:$("w-method").value});save();renderAll();$("w-amt").value="";toast("ডেমো রিকোয়েস্ট তৈরি হয়েছে; টাকা পাঠানো হয়নি")};
+$("a-name").oninput=e=>{st.name=e.target.value;$("a-av").textContent=st.name.trim().charAt(0)||"ক";save()};
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>go(b.dataset.go));window.addEventListener("hashchange",show);
+renderAll();show();
+let p=0;const bar=$("bar"),pct=$("pct"),msg=$("msg");const loaderTimer=setInterval(()=>{p=Math.min(100,p+5);bar.style.strokeDashoffset=691.15*(1-p/100);pct.textContent=bn(p)+"%";msg.textContent=p<35?"লোড হচ্ছে…":p<70?"টাস্ক সাজানো হচ্ছে…":p<100?"প্রায় শেষ!":"সব প্রস্তুত!";if(p===100){clearInterval(loaderTimer);setTimeout(()=>{$("loader").hidden=true;$("home").hidden=false;document.body.style.minHeight="100vh"},350)}},50);
+})();
 </script>
 </body>
 </html>
