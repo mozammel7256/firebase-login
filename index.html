@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Firebase Login & Register</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:22px;display:grid;place-items:center;font-family:Arial,sans-serif;background:linear-gradient(135deg,#10234c,#2865cc)}
+.card{width:100%;max-width:390px;background:#fff;padding:26px;border-radius:20px;box-shadow:0 18px 45px #06153655}
+h1{margin:0 0 8px;text-align:center;color:#183b80;font-size:25px}.sub{text-align:center;color:#68748a;margin:0 0 22px}
+label{display:block;margin:14px 0 6px;color:#26344d;font-size:14px;font-weight:600}
+input{width:100%;padding:14px;border:1px solid #d7deea;border-radius:10px;font-size:16px}
+button{width:100%;padding:14px;border:0;border-radius:10px;background:#245bc5;color:white;font-size:16px;font-weight:700;margin-top:16px;cursor:pointer}
+button:disabled{opacity:.6}.switch{display:block;text-align:center;margin-top:18px;color:#245bc5;cursor:pointer}
+#message{min-height:22px;text-align:center;margin:14px 0 0;font-size:14px;line-height:1.5}
+.note{margin-top:18px;padding:11px;background:#f1f5ff;border-radius:9px;color:#44516a;font-size:12px;line-height:1.5}
+</style>
+</head>
+<body>
+<main class="card">
+<h1 id="heading">লগইন</h1><p class="sub" id="subtitle">আপনার অ্যাকাউন্টে প্রবেশ করুন</p>
+<form id="authForm">
+<label for="email">ইমেইল</label><input id="email" type="email" placeholder="name@example.com" autocomplete="email" required>
+<label for="password">পাসওয়ার্ড</label><input id="password" type="password" placeholder="কমপক্ষে ৬ অক্ষর" minlength="6" autocomplete="current-password" required>
+<button id="submitBtn" type="submit">লগইন</button>
+</form>
+<span class="switch" id="switchMode">নতুন অ্যাকাউন্ট তৈরি করুন</span>
+<p id="message" role="status" aria-live="polite"></p>
+<div class="note">Firebase Email/Password Authentication ব্যবহার করা হচ্ছে। Firebase Console → Authentication → Sign-in method থেকে Email/Password চালু রাখুন।</div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/12.0.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.0.0/firebase-auth-compat.js"></script>
+<script>
+const firebaseConfig={
+apiKey:"AIzaSyC42QyNDbsdg7BOMKg6hQyEmp6pQpwxfmw",
+authDomain:"tap-win-kore.firebaseapp.com",
+databaseURL:"https://tap-win-kore-default-rtdb.firebaseio.com",
+projectId:"tap-win-kore",
+storageBucket:"tap-win-kore.firebasestorage.app",
+messagingSenderId:"181635661498",
+appId:"1:181635661498:web:dcae49fb637909c3494c83",
+measurementId:"G-8MVJYQR8TH"
+};
+const form=document.getElementById("authForm"),emailInput=document.getElementById("email"),passwordInput=document.getElementById("password");
+const heading=document.getElementById("heading"),subtitle=document.getElementById("subtitle"),submitBtn=document.getElementById("submitBtn");
+const switchMode=document.getElementById("switchMode"),message=document.getElementById("message");
+let isRegister=false,auth=null;
+function showMessage(t,err=true){message.textContent=t;message.style.color=err?"#c62828":"#16803c"}
+function friendlyError(e){const m={
+"auth/invalid-email":"ইমেইল ঠিকভাবে লিখুন।","auth/user-not-found":"এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।",
+"auth/wrong-password":"পাসওয়ার্ড সঠিক নয়।","auth/invalid-credential":"ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।",
+"auth/email-already-in-use":"এই ইমেইল দিয়ে আগে থেকেই অ্যাকাউন্ট আছে।","auth/weak-password":"কমপক্ষে ৬ অক্ষরের শক্তিশালী পাসওয়ার্ড দিন।",
+"auth/operation-not-allowed":"Firebase Console থেকে Email/Password চালু করুন।",
+"auth/unauthorized-domain":"এই ডোমেইন Firebase Authentication-এর Authorized domains-এ যোগ করুন।",
+"auth/network-request-failed":"ইন্টারনেট সংযোগ পরীক্ষা করুন।","auth/too-many-requests":"কিছুক্ষণ পরে আবার চেষ্টা করুন।"};
+return m[e.code]||("সমস্যা হয়েছে: "+(e.message||"অজানা সমস্যা"))}
+function setMode(r){isRegister=r;heading.textContent=r?"নতুন অ্যাকাউন্ট":"লগইন";subtitle.textContent=r?"আপনার অ্যাকাউন্ট তৈরি করুন":"আপনার অ্যাকাউন্টে প্রবেশ করুন";submitBtn.textContent=r?"অ্যাকাউন্ট তৈরি করুন":"লগইন";passwordInput.autocomplete=r?"new-password":"current-password";switchMode.textContent=r?"আগে অ্যাকাউন্ট আছে? লগইন করুন":"নতুন অ্যাকাউন্ট তৈরি করুন";showMessage("",false)}
+switchMode.addEventListener("click",()=>setMode(!isRegister));
+try{firebase.initializeApp(firebaseConfig);auth=firebase.auth()}catch(e){showMessage("Firebase সেটআপে সমস্যা: "+e.message)}
+form.addEventListener("submit",async e=>{e.preventDefault();if(!auth){showMessage("Firebase চালু হয়নি। ইন্টারনেট পরীক্ষা করুন।");return}
+submitBtn.disabled=true;showMessage("অপেক্ষা করুন...",false);
+try{const email=emailInput.value.trim(),password=passwordInput.value;
+if(isRegister){await auth.createUserWithEmailAndPassword(email,password);showMessage("অ্যাকাউন্ট তৈরি হয়েছে এবং লগইন সম্পন্ন!",false)}
+else{await auth.signInWithEmailAndPassword(email,password);showMessage("লগইন সফল হয়েছে!",false)}
+}catch(err){showMessage(friendlyError(err))}finally{submitBtn.disabled=false}});
+</script>
+</body>
+</html>
