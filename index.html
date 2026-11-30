@@ -133,7 +133,7 @@ $("tab-login").onclick=()=>setMode("login");$("tab-register").onclick=()=>setMod
 function emailForPhone(value){return value;}
 $("auth-form").addEventListener("submit",async e=>{
 e.preventDefault();const email=$("auth-phone").value.trim().toLowerCase(),password=$("auth-password").value,name=$("auth-name").value.trim();$("auth-error").textContent="";
-if(!/^[^\\s@]+@gmail\\.com$/i.test(email)){$("auth-error").textContent="সঠিক Gmail ঠিকানা দিন (example@gmail.com)।";return;}
+if(!email.endsWith("@gmail.com")||email.includes("@@")||/\s/.test(email)){$("auth-error").textContent="সঠিক Gmail ঠিকানা দিন (example@gmail.com)।";return;}
 if(password.length<6){$("auth-error").textContent="পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";return;}
 if(mode==="register"&&!name){$("auth-error").textContent="আপনার নাম লিখুন।";return;}
 $("auth-submit").disabled=true;$("auth-submit").textContent="অপেক্ষা করুন…";
