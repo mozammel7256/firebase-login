@@ -125,7 +125,7 @@ renderAll();show();
 (function(){
 const firebaseConfig={apiKey:"AIzaSyC42QyNDbsdg7BOMKg6hQyEmp6pQpwxfmw",authDomain:"tap-win-kore.firebaseapp.com",databaseURL:"https://tap-win-kore-default-rtdb.firebaseio.com",projectId:"tap-win-kore",storageBucket:"tap-win-kore.firebasestorage.app",messagingSenderId:"181635661498",appId:"1:181635661498:web:dcae49fb637909c3494c83",measurementId:"G-8MVJYQR8TH"};
 if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(),db=firebase.database();let mode="login";
+const auth=firebase.auth(),db=firebase.database();auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(err=>console.error("Auth persistence setup failed",err));let mode="login";
 const $=id=>document.getElementById(id);
 function setMode(m){mode=m;$("tab-login").classList.toggle("active",m==="login");$("tab-register").classList.toggle("active",m==="register");$("name-wrap").hidden=m!=="register";$("auth-submit").textContent=m==="login"?"লগইন করুন":"রেজিস্টার করুন";$("auth-password").autocomplete=m==="login"?"current-password":"new-password";$("auth-error").textContent="";}
 $("tab-login").onclick=()=>setMode("login");$("tab-register").onclick=()=>setMode("register");
