@@ -95,6 +95,7 @@ if(st.day!==today){st.earn=0;st.done=[];st.bonus=false;st.ad=0;st.yt=0;st.day=to
 renderAll();
 }
 window.setTapWinUser=loadAccountState;
+window.setTapWinBalance=value=>{st.bal=Number(value)||0;save();renderAll()};
 const save=()=>{if(!activeStorageKey)return;try{localStorage.setItem(activeStorageKey,JSON.stringify(st))}catch(e){}};
 const money=n=>"৳"+bn(Number(n||0).toFixed(2));
 let toastTimer;
@@ -141,9 +142,11 @@ else{await auth.signInWithEmailAndPassword(emailForPhone(phone),password);}
 }catch(err){const messages={"auth/email-already-in-use":"এই নম্বর দিয়ে আগে অ্যাকাউন্ট খোলা হয়েছে। লগইন করুন।","auth/invalid-credential":"মোবাইল নম্বর অথবা পাসওয়ার্ড সঠিক নয়।","auth/user-not-found":"এই নম্বরে অ্যাকাউন্ট নেই। আগে রেজিস্টার করুন।","auth/wrong-password":"পাসওয়ার্ড সঠিক নয়।","auth/weak-password":"আরও শক্তিশালী পাসওয়ার্ড দিন।","auth/too-many-requests":"অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে চেষ্টা করুন।","auth/network-request-failed":"ইন্টারনেট সংযোগ পরীক্ষা করুন।"};$("auth-error").textContent=messages[err.code]||("সমস্যা হয়েছে: "+err.message);}
 finally{$("auth-submit").disabled=false;$("auth-submit").textContent=mode==="login"?"লগইন করুন":"রেজিস্টার করুন";}
 });
+let balanceRef=null;
 auth.onAuthStateChanged(async user=>{
+if(balanceRef){balanceRef.off();balanceRef=null;}
 $("auth-screen").hidden=!!user;$("loader").hidden=true;$("home").hidden=!user;
-if(user){window.setTapWinUser(user.uid);const profileName=user.displayName||"";const nameBox=document.getElementById("a-name");if(nameBox&&profileName&&!nameBox.value){nameBox.value=profileName;nameBox.dispatchEvent(new Event("input"));}
+if(user){window.setTapWinUser(user.uid);balanceRef=db.ref("users/"+user.uid+"/balance");balanceRef.on("value",snap=>window.setTapWinBalance(snap.val()),err=>console.warn("Balance sync failed",err));const profileName=user.displayName||"";const nameBox=document.getElementById("a-name");if(nameBox&&profileName&&!nameBox.value){nameBox.value=profileName;nameBox.dispatchEvent(new Event("input"));}
 const phone=(user.email||"").split("@")[0];try{await db.ref("users/"+user.uid+"/profile").update({name:profileName||"ইউজার",phone:phone,lastLoginAt:Date.now()});}catch(err){console.warn("User profile sync failed",err);}
 }
 });
