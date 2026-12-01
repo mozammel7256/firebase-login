@@ -163,8 +163,9 @@ actionBtn.onclick=async()=>{
  if(!opened){
   const url=String(t.url||"").trim();
   if(url.indexOf("https://")!==0&&url.indexOf("http://")!==0){alert("এই টাস্কের লিংক সঠিক নয়।");return}
-  const win=window.open(url,"_blank","noopener,noreferrer");
-  if(!win){alert("লিংক খোলা যায়নি। ব্রাউজারের Pop-up অনুমতি দিন।");return}
+  const link=document.createElement("a");
+  link.href=url;link.target="_blank";link.rel="noopener noreferrer";
+  document.body.appendChild(link);link.click();link.remove();
   opened=true;actionBtn.textContent="কাজ সম্পন্ন / আবেদন করুন";return;
  }
  if(!currentUser){alert("আবার লগইন করুন");return}
