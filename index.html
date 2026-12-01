@@ -142,6 +142,7 @@ const auth=firebase.auth(),db=firebase.database();auth.setPersistence(firebase.a
 const $=id=>document.getElementById(id);
 function setMode(m){mode=m;$("tab-login").classList.toggle("active",m==="login");$("tab-register").classList.toggle("active",m==="register");$("name-wrap").hidden=m!=="register";$("ref-wrap").hidden=m!=="register";$("auth-submit").textContent=m==="login"?"লগইন করুন":"রেজিস্টার করুন";$("auth-password").autocomplete=m==="login"?"current-password":"new-password";$("auth-error").textContent="";}
 $("tab-login").onclick=()=>setMode("login");$("tab-register").onclick=()=>setMode("register");
+const urlReferralCode=new URLSearchParams(location.search).get("ref");if(urlReferralCode){$("auth-refcode").value=urlReferralCode.toUpperCase();setMode("register");}
 function emailForPhone(value){return value;}
 $("auth-form").addEventListener("submit",async e=>{
 e.preventDefault();const email=$("auth-phone").value.trim().toLowerCase(),password=$("auth-password").value,name=$("auth-name").value.trim(),refCode=$("auth-refcode").value.trim().toUpperCase();$("auth-error").textContent="";
@@ -151,7 +152,7 @@ if(mode==="register"&&!name){$("auth-error").textContent="আপনার না
 $("auth-submit").disabled=true;$("auth-submit").textContent="অপেক্ষা করুন…";
 try{
 await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-if(mode==="register"){const cred=await auth.createUserWithEmailAndPassword(emailForPhone(email),password);await cred.user.updateProfile({displayName:name});if(refCode){const codeSnap=await db.ref("referralCodes/"+refCode).once("value"),referrerUid=codeSnap.val();if(!referrerUid||referrerUid===cred.user.uid)throw Error("রেফার কোডটি সঠিক নয়।");await db.ref("referrals/"+referrerUid+"/"+cred.user.uid).set({referrerUid,referredUid:cred.user.uid,referralCode:refCode,email,name,status:"pending",reward:10,credited:false,createdAt:Date.now()});}}
+if(mode==="register"){let referrerUid=null;if(refCode){const codeSnap=await db.ref("referralCodes/"+refCode).once("value");referrerUid=codeSnap.val();if(!referrerUid)throw Error("রেফার কোডটি সঠিক নয়।");}const cred=await auth.createUserWithEmailAndPassword(emailForPhone(email),password);await cred.user.updateProfile({displayName:name});if(referrerUid&&referrerUid!==cred.user.uid){await db.ref("referrals/"+referrerUid+"/"+cred.user.uid).set({referrerUid,referredUid:cred.user.uid,referralCode:refCode,email,name,status:"pending",reward:10,credited:false,createdAt:Date.now()});}}
 else{await auth.signInWithEmailAndPassword(emailForPhone(email),password);}
 }catch(err){const messages={"auth/email-already-in-use":"এই Gmail দিয়ে আগে অ্যাকাউন্ট খোলা হয়েছে। লগইন করুন।","auth/invalid-credential":"মোবাইল নম্বর অথবা পাসওয়ার্ড সঠিক নয়।","auth/user-not-found":"এই Gmail-এ অ্যাকাউন্ট নেই। আগে রেজিস্টার করুন।","auth/wrong-password":"পাসওয়ার্ড সঠিক নয়।","auth/weak-password":"আরও শক্তিশালী পাসওয়ার্ড দিন।","auth/too-many-requests":"অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে চেষ্টা করুন।","auth/network-request-failed":"ইন্টারনেট সংযোগ পরীক্ষা করুন।"};$("auth-error").textContent=messages[err.code]||("সমস্যা হয়েছে: "+err.message);}
 finally{$("auth-submit").disabled=false;$("auth-submit").textContent=mode==="login"?"লগইন করুন":"রেজিস্টার করুন";}
@@ -212,7 +213,7 @@ $("auth-screen").hidden=!!user;$("loader").hidden=true;$("home").hidden=!user;
 if(user){
 $("a-uid").textContent=user.uid;$("a-email").textContent=user.email||"Gmail পাওয়া যায়নি";
 window.setTapWinUser(user.uid);
-const profileRef=db.ref("users/"+user.uid+"/profile");const profileSnap=await profileRef.once("value");const profile=profileSnap.val()||{};referralCode=profile.referralCode||("TWK"+user.uid.toUpperCase());await profileRef.update({referralCode});await db.ref("referralCodes/"+referralCode).transaction(v=>v===null?user.uid:v);const queryCode=new URLSearchParams(location.search).get("ref");if(queryCode&&queryCode.toUpperCase()!==referralCode){$("auth-refcode").value=queryCode.toUpperCase();}
+const profileRef=db.ref("users/"+user.uid+"/profile");const profileSnap=await profileRef.once("value");const profile=profileSnap.val()||{};referralCode=profile.referralCode||("TWK"+user.uid.toUpperCase());await profileRef.update({referralCode});await db.ref("referralCodes/"+referralCode).transaction(v=>v===null?user.uid:v);
 referralListRef=db.ref("referrals/"+user.uid);referralListRef.on("value",snap=>{const data=snap.val()||{};referralRows=Object.values(data);renderAll();},err=>console.error("Referral list read failed",err));referralSettingsRef=db.ref("settings/referral");referralSettingsRef.on("value",snap=>{const v=snap.val()||{};referralBonus=Number(v.bonus)||10;renderReferral();},err=>console.error("Referral settings read failed",err));
 withdrawSettingsRef=db.ref("settings/withdraw");withdrawSettingsRef.on("value",snap=>window.setTapWinWithdrawSettings(snap.val()||{}),err=>console.error("Withdraw settings read failed:",err));
  userWithdrawalsRef=db.ref("withdrawals/"+user.uid);
