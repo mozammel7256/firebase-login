@@ -22,7 +22,7 @@
 <div id="app" hidden>
 <div class="card row"><strong id="adminLabel">Admin</strong><span style="flex:1"></span><button class="danger" id="logout">লগআউট</button></div>
 <nav class="card">
-<button data-tab="users">ইউজার</button><button data-tab="tasks">টাস্ক</button><button data-tab="withdrawals">উইথড্র</button>
+<button data-tab="users">ইউজার</button><button type="button" onclick="location.href='admin-tasks.html'">টাস্ক</button><button data-tab="withdrawals">উইথড্র</button>
 </nav>
 <section id="users" class="card" hidden><h2>ইউজার তালিকা</h2><p class="muted">ইউজার অ্যাপ Firebase-এ প্রোফাইল/ব্যালেন্স সংরক্ষণ শুরু করলে এখানে দেখা যাবে।</p><div id="userList">লোড হচ্ছে…</div></section>
 <section id="tasks" class="card" hidden><h2>টাস্ক নিয়ন্ত্রণ</h2><label>টাস্কের নাম</label><input id="taskTitle" placeholder="যেমন: ভিডিও দেখুন"><label>পুরস্কার (৳)</label><input id="taskReward" type="number" min="0" step="0.01" placeholder="2"><button id="addTask">টাস্ক যোগ করুন</button><p id="taskError" class="error"></p><div id="taskList"></div></section>
