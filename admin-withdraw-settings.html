@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>উইথড্র সেটিংস</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3efff;color:#24164f;font-family:Arial,sans-serif}main{max-width:600px;margin:auto;padding:18px}h1{font-size:24px}.card{background:#fff;border:1px solid #ddd5f5;border-radius:16px;padding:18px;margin:14px 0}.muted{color:#665a88;font-size:14px;line-height:1.5}label{display:block;font-weight:600;margin:14px 0 7px}input[type=number],input[type=email],input[type=password]{width:100%;padding:12px;border:1px solid #cfc5e8;border-radius:10px;font-size:16px}.switchrow{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid #eee}.switchrow:last-child{border:0}.switchrow label{margin:0;font-size:17px}.switch{width:48px;height:27px;accent-color:#392477}button{font:inherit;padding:12px 16px;border:0;border-radius:10px;background:#392477;color:white;cursor:pointer;margin-top:14px}.error{min-height:22px;color:#16835e}#app[hidden],#login[hidden]{display:none!important}
+</style></head><body><main><h1>উইথড্র সেটিংস</h1>
+<div id="login" class="card" hidden><h2>Admin Login</h2><form id="loginForm"><label>Gmail</label><input id="email" type="email" required><label>পাসওয়ার্ড</label><input id="password" type="password" required><button>লগইন</button></form><p id="loginError" class="error"></p></div>
+<div id="app" hidden>
+<div class="card"><h2>উইথড্র নিয়ন্ত্রণ</h2><p class="muted">এখান থেকে ইউজারদের Withdraw চালু/বন্ধ এবং টাকার সীমা নির্ধারণ করুন।</p>
+<div class="switchrow"><label for="enabled">ইউজারদের Withdraw চালু থাকবে</label><input class="switch" id="enabled" type="checkbox" checked></div>
+<label for="minAmount">সর্বনিম্ন উত্তোলন (৳)</label><input id="minAmount" type="number" min="1" step="1" value="50">
+<label for="maxAmount">সর্বোচ্চ উত্তোলন (৳) — ০ দিলে সীমা থাকবে না</label><input id="maxAmount" type="number" min="0" step="1" value="0"></div>
+<div class="card"><h2>পেমেন্ট মাধ্যম</h2><p class="muted">যে মাধ্যম চালু রাখবেন, শুধু সেগুলোই ইউজার অ্যাপে দেখাবে। বন্ধ করলে সেই মাধ্যমে নতুন Withdraw রিকোয়েস্ট করা যাবে না।</p>
+<div class="switchrow"><label for="bkash">bKash (বিকাশ)</label><input class="switch" id="bkash" type="checkbox" checked></div>
+<div class="switchrow"><label for="nagad">Nagad (নগদ)</label><input class="switch" id="nagad" type="checkbox" checked></div>
+<div class="switchrow"><label for="rocket">Rocket (রকেট)</label><input class="switch" id="rocket" type="checkbox" checked></div>
+<button id="save">সব সেটিংস সংরক্ষণ</button><p id="msg" class="error"></p></div>
+</div></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+(function(){
+const config={apiKey:"AIzaSyC42QyNDbsdg7BOMKg6hQyEmp6pQpwxfmw",authDomain:"tap-win-kore.firebaseapp.com",databaseURL:"https://tap-win-kore-default-rtdb.firebaseio.com",projectId:"tap-win-kore",storageBucket:"tap-win-kore.firebasestorage.app",messagingSenderId:"181635661498",appId:"1:181635661498:web:dcae49fb637909c3494c83"};
+const app=firebase.apps.find(x=>x.name==="adminPanel")||firebase.initializeApp(config,"adminPanel"),auth=app.auth(),db=app.database(),$=id=>document.getElementById(id);let verified=false;
+$("loginForm").onsubmit=async e=>{e.preventDefault();try{await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value)}catch(err){$("loginError").textContent=err.message}};
+auth.onAuthStateChanged(async user=>{verified=false;if(!user){$("login").hidden=false;$("app").hidden=true;return}try{const admin=await db.ref("admins/"+user.uid+"/enabled").once("value");if(admin.val()!==true){await auth.signOut();$("loginError").textContent="এই অ্যাকাউন্টে Admin অনুমতি নেই।";return}verified=true;const v=(await db.ref("settings/withdraw").once("value")).val()||{};$("enabled").checked=v.enabled!==false;$("minAmount").value=Number(v.minAmount)||50;$("maxAmount").value=Number(v.maxAmount)||0;const m=v.methods||{};$("bkash").checked=m["বিকাশ"]!==false;$("nagad").checked=m["নগদ"]!==false;$("rocket").checked=m["রকেট"]!==false;$("login").hidden=true;$("app").hidden=false;$("msg").textContent=""}catch(e){$("loginError").textContent="সেটিংস লোড হয়নি: "+e.message}});
+$("save").onclick=async()=>{try{if(!verified)throw Error("Admin লগইন প্রয়োজন।");const min=Number($("minAmount").value),max=Number($("maxAmount").value);if(!Number.isInteger(min)||min<1)throw Error("সর্বনিম্ন টাকা ১ বা তার বেশি দিন।");if(!Number.isInteger(max)||max<0)throw Error("সর্বোচ্চ টাকা ০ বা তার বেশি দিন।");if(max>0&&max<min)throw Error("সর্বোচ্চ টাকা সর্বনিম্ন টাকার চেয়ে কম হতে পারবে না।");const value={enabled:$("enabled").checked,minAmount:min,maxAmount:max,methods:{"বিকাশ":$("bkash").checked,"নগদ":$("nagad").checked,"রকেট":$("rocket").checked},updatedAt:Date.now()};await db.ref("settings/withdraw").set(value);const saved=(await db.ref("settings/withdraw").once("value")).val();if(!saved||saved.minAmount!==min||saved.maxAmount!==max||saved.enabled!==value.enabled)throw Error("সেটিংস যাচাই করা যায়নি।");$("msg").textContent="সব Withdraw সেটিংস সংরক্ষণ হয়েছে।"}catch(e){$("msg").textContent="সংরক্ষণ হয়নি: "+e.message}};
+})();
+</script></body></html>
