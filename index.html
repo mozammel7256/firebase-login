@@ -163,10 +163,11 @@ actionBtn.onclick=async()=>{
  if(!opened){
   const url=String(t.url||"").trim();
   if(url.indexOf("https://")!==0&&url.indexOf("http://")!==0){alert("এই টাস্কের লিংক সঠিক নয়।");return}
-  const link=document.createElement("a");
-  link.href=url;link.target="_blank";link.rel="noopener noreferrer";
-  document.body.appendChild(link);link.click();link.remove();
-  opened=true;actionBtn.textContent="কাজ সম্পন্ন / আবেদন করুন";return;
+  opened=true;
+  actionBtn.textContent="কাজ সম্পন্ন / আবেদন করুন";
+  actionBtn.disabled=false;
+  window.open(url,"_blank");
+  return;
  }
  if(!currentUser){alert("আবার লগইন করুন");return}
  actionBtn.disabled=true;
