@@ -50,7 +50,6 @@ h2{font:800 1.35rem "Baloo Da 2";margin:18px 0 10px}
 .wd-balance{background:linear-gradient(135deg,#24164f,#49317d);color:#fff;border:0;padding:20px}.wd-balance small,.wd-balance span{display:block;color:#ded5f5;font-size:.85rem}.wd-balance b{display:block;font:800 2.25rem "Baloo Da 2";margin:4px 0}.wd-panel{padding:18px}.wd-label{display:block;font-weight:700;margin:4px 0 9px}.wd-methods{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:0 0 18px}.wd-method{border:1.5px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);padding:11px 4px;cursor:pointer}.wd-method b,.wd-method small{display:block}.wd-method small{font-size:.75rem;color:var(--muted);margin-top:2px}.wd-method.active{border:2px solid var(--ink);background:var(--bg1)}.wd-method .bk{color:#d52b70}.wd-method .ng{color:#e59a00}.wd-method .rk{color:#7444b8}.wd-hint{display:block;color:var(--muted);margin-top:-8px}.wd-submit{background:linear-gradient(135deg,var(--coin1),var(--coin2));color:#3b2400;font-weight:800}.wd-note{text-align:center;font-size:.82rem}
 @media(prefers-reduced-motion:reduce){.coin,.bar,.toast{animation:none;transition:none}}
 </style>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4981228558687157" crossorigin="anonymous"></script>
 </head>
 <body>
 <section id="auth-screen">
@@ -76,16 +75,18 @@ h2{font:800 1.35rem "Baloo Da 2";margin:18px 0 10px}
 <div class="stats"><div class="card"><b id="h-earn">৳০</b><span>আজকের আয়</span></div><div class="card"><b id="h-done">০/৮</b><span>টাস্ক সম্পন্ন</span></div><div class="card"><b id="h-refcount">০</b><span>রেফার</span></div></div>
 <div class="card bonus"><div><b>ডেইলি বোনাস</b><span>প্রতিদিন একবার ফ্রি ৳১</span></div><button class="go2" id="h-bonus">বোনাস নিন</button></div>
 <h2>আজকের কাজ</h2><div class="card"><ul class="list" id="h-tasks"></ul></div>
-<div id="home-ad" style="margin:18px 0 14px;min-height:100px;">
-<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4981228558687157" data-ad-slot="4143666549" data-ad-format="auto" data-full-width-responsive="true"></ins>
-</div>
+<div id="home-ad" style="margin:18px auto 14px;min-height:50px;width:320px;max-width:100%;text-align:center;">
 <script>
-(function(){
-const ad=document.getElementById("home-ad"),home=document.getElementById("home");let requested=false;
-function requestAd(){if(requested||!ad||!home||home.hidden)return;if(!window.adsbygoogle){setTimeout(requestAd,300);return;}try{(window.adsbygoogle=window.adsbygoogle||[]).push({});requested=true;}catch(e){console.warn("AdSense ad request failed",e);}}
-new MutationObserver(requestAd).observe(home,{attributes:true,attributeFilter:["hidden"]});requestAd();
-})();
+  atOptions = {
+    'key' : '7be859a70d68b5409aef40a1682fda77',
+    'format' : 'iframe',
+    'height' : 50,
+    'width' : 320,
+    'params' : {}
+  };
 </script>
+<script data-cfasync="false" src="https://bauval.org/22/7be859a70d68b5409aef40a1682fda77"></script>
+</div>
 </div>
 <div class="view" id="v-tasks" hidden><h2>টাস্ক</h2><div class="card"><ul class="list" id="task-list"><li>টাস্ক লোড হচ্ছে…</li></ul></div></div>
 <div class="view" id="v-refer" hidden><h2>বন্ধুকে রেফার করুন</h2><div class="card"><p class="note">রেফার কোডটি বন্ধুর সঙ্গে শেয়ার করুন। রেফার বোনাস এখনো ডেমো।</p><div class="row"><div class="code" id="h-code">TWK-4821</div><button class="btn dark" id="h-copy">কপি করুন</button></div></div></div>
