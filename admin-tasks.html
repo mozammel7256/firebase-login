@@ -15,10 +15,10 @@
 <label for="title">টাস্কের নাম</label><input id="title" required maxlength="100" placeholder="যেমন: প্রথম টাস্ক">
 <label for="description">টাস্কের বিবরণ</label><textarea id="description" placeholder="টাস্কটি কীভাবে সম্পন্ন করতে হবে"></textarea>
 <label for="taskUrl">টাস্কের লিংক</label><input id="taskUrl" type="url" placeholder="https://example.com"><label for="imageFile">টাস্কের ছবি</label><input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="imagePreview" class="photo-preview" alt="ছবির প্রিভিউ">
-<div class="grid"><div><label for="reward">রিওয়ার্ড (৳)</label><input id="reward" type="number" min="0" step="0.01" required placeholder="২"></div><div><label for="status">অবস্থা</label><select id="status" style="width:100%;padding:12px;border:1px solid #d6cfea;border-radius:10px"><option value="true">চালু</option><option value="false">বন্ধ</option></select></div></div>
+<div class="grid"><div><label for="reward">রিওয়ার্ড (৳)</label><input id="reward" type="number" min="0" step="0.01" required placeholder="২"></div><div><label for="status">অবস্থা</label><select id="status" style="width:100%;padding:12px;border:1px solid #d6cfea;border-radius:10px"><option value="true">চালু</option><option value="false">বন্ধ</option></select></div></div><label for="maxPerUser">একজন ইউজার সর্বোচ্চ কয়বার সম্পন্ন করতে পারবে</label><input id="maxPerUser" type="number" min="1" max="100" step="1" value="1" required>
 <div style="margin-top:12px"><button type="submit" id="saveBtn">টাস্ক যোগ করুন</button><button type="button" class="light" id="cancelEdit">মুছুন</button></div><div class="error" id="formError"></div>
 </form></section>
-<section class="card"><h2>সব টাস্ক</h2><div id="taskList"><div class="empty">টাস্ক লোড হচ্ছে…</div></div></section>
+<section class="card"><h2>সব টাস্ক</h2><div id="taskList"><div class="empty">টাস্ক লোড হচ্ছে…</div></div></section><section class="card"><h2>ইউজারের কাজ সম্পন্নের আবেদন</h2><div class="muted">যাচাই করে অনুমোদন দিলে তবেই রিওয়ার্ড ব্যালেন্সে যোগ হবে।</div><div id="submissionList"><div class="empty">আবেদন লোড হচ্ছে…</div></div></section>
 <div class="footer">এই পেজে Google Ads-এর কোনো কোড বা সেটিংস নেই।</div>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -26,19 +26,55 @@
 (function(){
 const config={apiKey:"AIzaSyC42QyNDbsdg7BOMKg6hQyEmp6pQpwxfmw",authDomain:"tap-win-kore.firebaseapp.com",databaseURL:"https://tap-win-kore-default-rtdb.firebaseio.com",projectId:"tap-win-kore",storageBucket:"tap-win-kore.firebasestorage.app",messagingSenderId:"181635661498",appId:"1:181635661498:web:dcae49fb637909c3494c83"};
 const app=firebase.apps.find(a=>a.name==="adminPanel")||firebase.initializeApp(config,"adminPanel"),auth=app.auth(),db=app.database(),$=id=>document.getElementById(id);
-let isAdmin=false,editingId=null,tasks={};
+let isAdmin=false,editingId=null,tasks={},submissions={};
 const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
 function setImagePreview(url){const img=$("imagePreview");if(url){img.src=url;img.style.display="block"}else{img.removeAttribute("src");img.style.display="none"}}
 $("imageFile").onchange=()=>{const f=$("imageFile").files[0];if(f){if(!f.type.startsWith("image/")){setImagePreview("");$("formError").textContent="শুধু ছবির ফাইল নির্বাচন করুন";return}setImagePreview(URL.createObjectURL(f))}};
 function reset(){editingId=null;$("taskForm").reset();setImagePreview("");$("formTitle").textContent="নতুন টাস্ক তৈরি করুন";$("saveBtn").textContent="টাস্ক যোগ করুন";$("formError").textContent=""}
 $("cancelEdit").onclick=reset;
 auth.onAuthStateChanged(async user=>{isAdmin=false;if(!user){location.replace("admin.html");return}try{const s=await db.ref("admins/"+user.uid+"/enabled").once("value");if(s.val()!==true){await auth.signOut();location.replace("admin.html");return}isAdmin=true;loadTasks()}catch(e){$("taskList").textContent="Admin যাচাই করা যায়নি।"}});
-async function loadTasks(){if(!isAdmin)return;try{const s=await db.ref("tasks").once("value");tasks=s.val()||{};render()}catch(e){$("taskList").textContent="টাস্ক লোড করা যায়নি: "+e.message}}
+async function loadTasks(){if(!isAdmin)return;try{const s=await db.ref("tasks").once("value");tasks=s.val()||{};render();const ss=await db.ref("taskSubmissions").once("value");submissions=ss.val()||{};renderSubmissions()}catch(e){$("taskList").textContent="টাস্ক লোড করা যায়নি: "+e.message}}
 function render(){const ids=Object.keys(tasks);$("total").textContent=bn(ids.length);$("active").textContent=bn(ids.filter(id=>tasks[id]&&tasks[id].active!==false).length);$("inactive").textContent=bn(ids.filter(id=>tasks[id]&&tasks[id].active===false).length);const list=$("taskList");list.innerHTML="";if(!ids.length){list.innerHTML='<div class="empty">এখনো কোনো টাস্ক তৈরি করা হয়নি</div>';return}ids.forEach(id=>{const t=tasks[id]||{},item=document.createElement("div");item.className="item";const top=document.createElement("div");top.className="topline";const left=document.createElement("div"),name=document.createElement("div");name.className="title";if(t.imageUrl){const photo=document.createElement("img");photo.className="task-photo";photo.src=t.imageUrl;photo.alt="টাস্কের ছবি";photo.loading="lazy";top.append(photo)}name.textContent=t.title||"নামহীন টাস্ক";const desc=document.createElement("div");desc.className="muted";desc.textContent=t.description||"কোনো বিবরণ নেই";left.append(name,desc);const reward=document.createElement("span");reward.className="reward";reward.textContent="৳ "+(Number(t.reward)||0);top.append(left,reward);const meta=document.createElement("div"),state=document.createElement("span");state.className="tag "+(t.active===false?"off":"on");state.textContent=t.active===false?"বন্ধ":"চালু";const completed=document.createElement("span");completed.className="tag";completed.textContent="সম্পন্ন: "+bn(Number(t.completedCount)||0);meta.append(state,completed);const actions=document.createElement("div");actions.className="actions";const edit=document.createElement("button");edit.className="light";edit.textContent="এডিট";edit.onclick=()=>editTask(id);const toggle=document.createElement("button");toggle.className="light";toggle.textContent=t.active===false?"চালু করুন":"বন্ধ করুন";toggle.onclick=()=>setActive(id,t.active===false);const del=document.createElement("button");del.className="red";del.textContent="ডিলিট";del.onclick=()=>deleteTask(id);actions.append(edit,toggle,del);item.append(top,meta,actions);list.append(item)})}
-function editTask(id){const t=tasks[id]||{};editingId=id;$("title").value=t.title||"";$("description").value=t.description||"";$("taskUrl").value=t.url||"";setImagePreview(t.imageUrl||"");$("reward").value=Number(t.reward)||0;$("status").value=String(t.active!==false);$("formTitle").textContent="টাস্ক এডিট করুন";$("saveBtn").textContent="পরিবর্তন সংরক্ষণ";window.scrollTo({top:0,behavior:"smooth"})}
+
+function renderSubmissions(){
+ const box=$("submissionList");box.innerHTML="";let rows=[];
+ Object.entries(submissions||{}).forEach(([taskId,users])=>Object.entries(users||{}).forEach(([uid,records])=>Object.entries(records||{}).forEach(([sid,s])=>{if(s&&s.status==="pending")rows.push({taskId,uid,sid,s})})));
+ if(!rows.length){box.innerHTML='<div class="empty">নতুন কোনো আবেদন নেই</div>';return}
+ rows.reverse().forEach(({taskId,uid,sid,s})=>{
+  const item=document.createElement("div");item.className="item";
+  const name=document.createElement("div");name.className="title";name.textContent=(tasks[taskId]?.title||s.taskTitle||"টাস্ক")+" — ৳"+(Number(s.reward)||0);
+  const detail=document.createElement("div");detail.className="muted";detail.textContent="ইউজার: "+(s.email||uid)+" | UID: "+uid+" | আবেদন: "+new Date(Number(s.createdAt)||Date.now()).toLocaleString("bn-BD");
+  const actions=document.createElement("div");actions.className="actions";
+  const approve=document.createElement("button");approve.textContent="অনুমোদন ও টাকা যোগ";approve.onclick=()=>reviewSubmission(taskId,uid,sid,true,approve);
+  const reject=document.createElement("button");reject.className="red";reject.textContent="বাতিল";reject.onclick=()=>reviewSubmission(taskId,uid,sid,false,reject);
+  actions.append(approve,reject);item.append(name,detail,actions);box.append(item);
+ });
+}
+async function reviewSubmission(taskId,uid,sid,approve,button){
+ if(!isAdmin)return;button.disabled=true;
+ try{
+  const path="taskSubmissions/"+taskId+"/"+uid+"/"+sid,ref=db.ref(path),snap=await ref.once("value"),s=snap.val();
+  if(!s||s.status!=="pending")throw Error("এই আবেদনটি আর অপেক্ষমাণ নেই");
+  let updates={};
+  if(approve){
+   const t=tasks[taskId]||{},max=Math.max(1,Number(t.maxPerUser)||1),userRecords=submissions[taskId]?.[uid]||{};
+   const approvedCount=Object.values(userRecords).filter(x=>x&&x.status==="approved").length;
+   if(approvedCount>=max)throw Error("এই ইউজারের টাস্ক সম্পন্নের সীমা পূর্ণ");
+   const balanceSnap=await db.ref("users/"+uid+"/balance").once("value");
+   const current=Number(balanceSnap.val())||0,amount=Number(s.reward)||0;
+   updates["users/"+uid+"/balance"]=current+amount;
+   updates[path+"/status"]="approved";
+  }else updates[path+"/status"]="rejected";
+  updates[path+"/reviewedAt"]=Date.now();
+  await db.ref().update(updates);
+  const fresh=await db.ref("taskSubmissions").once("value");submissions=fresh.val()||{};renderSubmissions();
+  alert(approve?"আবেদন অনুমোদন হয়েছে এবং রিওয়ার্ড যোগ করা হয়েছে।":"আবেদন বাতিল করা হয়েছে।");
+ }catch(e){alert("কাজটি করা যায়নি: "+e.message);button.disabled=false}
+}
+function editTask(id){const t=tasks[id]||{};editingId=id;$("title").value=t.title||"";$("description").value=t.description||"";$("taskUrl").value=t.url||"";setImagePreview(t.imageUrl||"");$("reward").value=Number(t.reward)||0;$("maxPerUser").value=Math.max(1,Number(t.maxPerUser)||1);$("status").value=String(t.active!==false);$("formTitle").textContent="টাস্ক এডিট করুন";$("saveBtn").textContent="পরিবর্তন সংরক্ষণ";window.scrollTo({top:0,behavior:"smooth"})}
 async function setActive(id,active){try{if(!isAdmin)throw Error("Admin লগইন প্রয়োজন");await db.ref("tasks/"+id+"/active").set(active);await loadTasks()}catch(e){alert("পরিবর্তন করা যায়নি: "+e.message)}}
 async function deleteTask(id){if(!confirm("এই টাস্কটি ডিলিট করবেন?"))return;try{if(!isAdmin)throw Error("Admin লগইন প্রয়োজন");await db.ref("tasks/"+id).remove();await loadTasks();if(editingId===id)reset()}catch(e){alert("ডিলিট করা যায়নি: "+e.message)}}
 async function compressTaskImage(file){if(!file)return null;if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw Error("JPG, PNG অথবা WEBP ছবি নির্বাচন করুন");if(file.size>5*1024*1024)throw Error("ছবির সাইজ ৫ MB-এর কম হতে হবে");return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(Error("ছবি পড়া যায়নি"));reader.onload=()=>{const img=new Image();img.onerror=()=>reject(Error("ছবিটি খোলা যায়নি"));img.onload=()=>{const scale=Math.min(1,640/Math.max(img.width,img.height));const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));const ctx=canvas.getContext("2d");if(!ctx)return reject(Error("ছবি প্রস্তুত করা যায়নি"));ctx.drawImage(img,0,0,canvas.width,canvas.height);const data=canvas.toDataURL("image/jpeg",0.68);if(data.length>450000)return reject(Error("ছবিটি ছোট করে আবার চেষ্টা করুন"));resolve(data)};img.src=reader.result};reader.readAsDataURL(file)})}
-$("taskForm").onsubmit=async e=>{e.preventDefault();$("formError").textContent="";$("saveBtn").disabled=true;try{if(!isAdmin)throw Error("Admin লগইন প্রয়োজন");const title=$("title").value.trim(),reward=Number($("reward").value),url=$("taskUrl").value.trim(),file=$("imageFile").files[0];if(!title||!Number.isFinite(reward)||reward<0)throw Error("সঠিক টাস্কের নাম ও রিওয়ার্ড লিখুন");const taskId=editingId||db.ref("tasks").push().key;const previous=editingId&&tasks[editingId]?tasks[editingId].imageUrl||"":"";const imageUrl=file?await compressTaskImage(file):previous;const payload={title,description:$("description").value.trim(),url,reward,imageUrl,active:$("status").value==="true"};if(editingId){await db.ref("tasks/"+editingId).update(payload)}else{payload.createdAt=Date.now();payload.completedCount=0;await db.ref("tasks/"+taskId).set(payload)}reset();await loadTasks()}catch(err){$("formError").textContent=err.message}finally{$("saveBtn").disabled=false}};
+$("taskForm").onsubmit=async e=>{e.preventDefault();$("formError").textContent="";$("saveBtn").disabled=true;try{if(!isAdmin)throw Error("Admin লগইন প্রয়োজন");const title=$("title").value.trim(),reward=Number($("reward").value),url=$("taskUrl").value.trim(),file=$("imageFile").files[0];if(!title||!Number.isFinite(reward)||reward<0)throw Error("সঠিক টাস্কের নাম ও রিওয়ার্ড লিখুন");const taskId=editingId||db.ref("tasks").push().key;const previous=editingId&&tasks[editingId]?tasks[editingId].imageUrl||"":"";const imageUrl=file?await compressTaskImage(file):previous;const maxPerUser=Math.floor(Number($("maxPerUser").value));if(!Number.isInteger(maxPerUser)||maxPerUser<1||maxPerUser>100)throw Error("সর্বোচ্চ সম্পন্নের সংখ্যা ১ থেকে ১০০ দিন");const payload={title,description:$("description").value.trim(),url,reward,imageUrl,maxPerUser,active:$("status").value==="true"};if(editingId){await db.ref("tasks/"+editingId).update(payload)}else{payload.createdAt=Date.now();payload.completedCount=0;await db.ref("tasks/"+taskId).set(payload)}reset();await loadTasks()}catch(err){$("formError").textContent=err.message}finally{$("saveBtn").disabled=false}};
 })();
 </script></body></html>
