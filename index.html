@@ -153,29 +153,36 @@ const entries=Object.entries(tasks).filter(([id,t])=>t&&t.active===true);
 if(!entries.length){const li=document.createElement("li");li.textContent="এখনো কোনো সক্রিয় টাস্ক নেই।";ul.append(li);return;}
 const currentUser=auth.currentUser;
 entries.forEach(([id,t])=>{
-const li=document.createElement("li"),info=document.createElement("div"),title=document.createElement("b"),desc=document.createElement("small"),reward=document.createElement("span"),btn=document.createElement("button"),doneBtn=document.createElement("button"),actions=document.createElement("div");info.className="task-info";
+const li=document.createElement("li"),info=document.createElement("div"),title=document.createElement("b"),desc=document.createElement("small"),reward=document.createElement("span"),actionBtn=document.createElement("button");info.className="task-info";
 const placeholder=document.createElement("div");placeholder.className="task-thumb-placeholder";placeholder.textContent="🖼️";let photo=placeholder;if(t.imageUrl){photo=document.createElement("img");photo.className="task-thumb";photo.alt="টাস্কের ছবি";photo.loading="lazy";photo.src=t.imageUrl;photo.onerror=()=>photo.replaceWith(placeholder)}else{photo.className="task-thumb-placeholder";photo.textContent="🖼️"}
 title.textContent=t.title||"নতুন টাস্ক";desc.textContent=t.description||"";desc.style.display="block";desc.style.color="var(--muted)";
 reward.textContent="+"+("৳"+(Number(t.reward)||0));
-btn.type="button";btn.className="go2";btn.textContent="ক্লিক করুন";
-btn.onclick=()=>{const url=String(t.url||"").trim();if(url.indexOf("https://")===0||url.indexOf("http://")===0)window.open(url,"_blank","noopener,noreferrer");else alert("এই টাস্কের লিংক সঠিক নয়।");};
-doneBtn.type="button";doneBtn.className="go2";doneBtn.style.marginTop="6px";doneBtn.textContent="কাজ সম্পন্ন";
-doneBtn.onclick=async()=>{
- if(!currentUser){alert("আবার লগইন করুন");return}doneBtn.disabled=true;
+actionBtn.type="button";actionBtn.className="go2";actionBtn.textContent="ক্লিক করুন";
+let opened=false;
+actionBtn.onclick=async()=>{
+ if(!opened){
+  const url=String(t.url||"").trim();
+  if(url.indexOf("https://")!==0&&url.indexOf("http://")!==0){alert("এই টাস্কের লিংক সঠিক নয়।");return}
+  const win=window.open(url,"_blank","noopener,noreferrer");
+  if(!win){alert("লিংক খোলা যায়নি। ব্রাউজারের Pop-up অনুমতি দিন।");return}
+  opened=true;actionBtn.textContent="কাজ সম্পন্ন / আবেদন করুন";return;
+ }
+ if(!currentUser){alert("আবার লগইন করুন");return}
+ actionBtn.disabled=true;
  try{
   const ref=db.ref("taskSubmissions/"+id+"/"+currentUser.uid),snap=await ref.once("value"),records=snap.val()||{},vals=Object.values(records);
-  const max=Math.max(1,Number(t.maxPerUser)||1),approved=vals.filter(x=>x&&x.status==="approved").length,pending=vals.filter(x=>x&&x.status==="pending").length;
-  if(approved>=max){doneBtn.textContent="সীমা পূর্ণ";return}
-  if(pending>0){doneBtn.textContent="অনুমোদনের অপেক্ষায়";return}
+  const max=Math.max(1,Number(t.maxPerUser)||1),approved=vals.filter(x=>x&&x.status==="approved").length,pending=vals.some(x=>x&&x.status==="pending");
+  if(approved>=max){actionBtn.textContent="সীমা পূর্ণ";return}
+  if(pending){actionBtn.textContent="অনুমোদনের অপেক্ষায়";return}
   await ref.push().set({uid:currentUser.uid,email:currentUser.email||"",taskTitle:t.title||"",reward:Number(t.reward)||0,status:"pending",createdAt:Date.now()});
-  doneBtn.textContent="অনুমোদনের অপেক্ষায়";alert("আপনার আবেদন Admin-এর কাছে পাঠানো হয়েছে। যাচাই শেষে রিওয়ার্ড যোগ হবে।");
- }catch(e){alert("আবেদন পাঠানো যায়নি: "+e.message);doneBtn.disabled=false}
+  actionBtn.textContent="অনুমোদনের অপেক্ষায়";alert("আপনার আবেদন Admin-এর কাছে পাঠানো হয়েছে। যাচাই শেষে রিওয়ার্ড যোগ হবে।");
+ }catch(e){alert("আবেদন পাঠানো যায়নি: "+e.message);actionBtn.disabled=false}
 };
 db.ref("taskSubmissions/"+id+"/"+(currentUser?currentUser.uid:"")).once("value").then(s=>{
  const records=Object.values(s.val()||{}),max=Math.max(1,Number(t.maxPerUser)||1),approved=records.filter(x=>x&&x.status==="approved").length,pending=records.some(x=>x&&x.status==="pending");
- if(approved>=max){doneBtn.textContent="সীমা পূর্ণ";doneBtn.disabled=true}else if(pending){doneBtn.textContent="অনুমোদনের অপেক্ষায়";doneBtn.disabled=true}
+ if(approved>=max){actionBtn.textContent="সীমা পূর্ণ";actionBtn.disabled=true}else if(pending){actionBtn.textContent="অনুমোদনের অপেক্ষায়";actionBtn.disabled=true}
 }).catch(()=>{});
-info.append(title,desc);actions.style.display="flex";actions.style.flexDirection="column";actions.style.minWidth="92px";actions.append(btn,doneBtn);li.append(photo,info,reward,actions);ul.append(li);
+info.append(title,desc);li.append(photo,info,reward,actionBtn);ul.append(li);
 });
 }
 auth.onAuthStateChanged(async user=>{
