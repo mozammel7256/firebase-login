@@ -16,7 +16,7 @@
 <script>
 (function(){
 const config={apiKey:"AIzaSyC42QyNDbsdg7BOMKg6hQyEmp6pQpwxfmw",authDomain:"tap-win-kore.firebaseapp.com",databaseURL:"https://tap-win-kore-default-rtdb.firebaseio.com",projectId:"tap-win-kore",storageBucket:"tap-win-kore.firebasestorage.app",messagingSenderId:"181635661498",appId:"1:181635661498:web:dcae49fb637909c3494c83"};
-const app=firebase.apps.length?firebase.app():firebase.initializeApp(config),auth=app.auth(),db=app.database();
+const app=firebase.apps.find(x=>x.name==="adminPanel")||firebase.initializeApp(config,"adminPanel"),auth=app.auth(),db=app.database();
 const $=id=>document.getElementById(id);let isAdmin=false,all=[];
 const bn=n=>Number(n||0).toLocaleString("bn-BD");
 function statusText(s){return s==="paid"?"সম্পন্ন":s==="rejected"?"বাতিল":s==="processing"?"যাচাই চলছে":"অপেক্ষমাণ"}
