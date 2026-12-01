@@ -75,7 +75,7 @@ h2{font:800 1.35rem "Baloo Da 2";margin:18px 0 10px}
 <div class="card bonus"><div><b>ডেইলি বোনাস</b><span>প্রতিদিন একবার ফ্রি ৳১</span></div><button class="go2" id="h-bonus">বোনাস নিন</button></div>
 <h2>আজকের কাজ</h2><div class="card"><ul class="list" id="h-tasks"></ul></div>
 </div>
-<div class="view" id="v-tasks" hidden><h2>টাস্ক</h2><div class="card"><ul class="list" id="task-list"></ul></div><p class="note">নতুন টাস্ক শীঘ্রই যোগ করা হবে।</p></div>
+<div class="view" id="v-tasks" hidden><h2>টাস্ক</h2><div class="card"><ul class="list" id="task-list"><li>টাস্ক লোড হচ্ছে…</li></ul></div></div>
 <div class="view" id="v-refer" hidden><h2>বন্ধুকে রেফার করুন</h2><div class="card"><p class="note">রেফার কোডটি বন্ধুর সঙ্গে শেয়ার করুন। রেফার বোনাস এখনো ডেমো।</p><div class="row"><div class="code" id="h-code">TWK-4821</div><button class="btn dark" id="h-copy">কপি করুন</button></div></div></div>
 <div class="view" id="v-withdraw" hidden><h2>টাকা তুলুন</h2><div class="card"><p class="note">আপনার ব্যালেন্স: <b id="w-bal">৳০.০০</b></p><label class="lbl" for="w-method">পেমেন্ট মাধ্যম</label><select id="w-method" class="inp"><option>বিকাশ</option><option>নগদ</option><option>রকেট</option></select><label class="lbl" for="w-num">মোবাইল নম্বর</label><input id="w-num" class="inp" type="tel" maxlength="11" placeholder="01XXXXXXXXX"><label class="lbl" for="w-amt">কত টাকা তুলবেন</label><input id="w-amt" class="inp" type="number" min="1" step="any" placeholder="টাকার পরিমাণ"><button class="btn dark" id="w-go" style="width:100%;margin-top:14px">উইথড্র রিকোয়েস্ট</button><p id="w-err" role="alert"></p></div><h2>আগের রিকোয়েস্ট</h2><div class="card"><ul class="list" id="w-hist"></ul></div><p class="note">উইথড্র ব্যবস্থা বর্তমানে শুধু ডেমো; কোনো টাকা পাঠানো হয় না।</p></div>
 <div class="view" id="v-account" hidden><h2>মাই একাউন্ট</h2><div class="card acc account-profile"><div class="avatar" id="a-av">ক</div><div class="grow"><label class="lbl" for="a-name">আপনার নাম</label><input id="a-name" class="inp" maxlength="30" placeholder="নাম লিখুন"><small class="account-hint">আপনার প্রোফাইল</small></div></div><div class="stats"><div class="card"><b id="a-bal">৳০</b><span>বর্তমান ব্যালেন্স</span></div><div class="card"><b id="a-total">৳০</b><span>মোট আয়</span></div><div class="card"><b id="a-tasks">০</b><span>সম্পন্ন টাস্ক</span></div></div><h2>অ্যাকাউন্টের তথ্য</h2><div class="card account-info"><div class="account-line"><span>📧</span><div class="grow"><small>রেজিস্টার করা Gmail</small><b id="a-email">—</b></div></div><div class="account-line"><span>🛡️</span><div class="grow"><small>অ্যাকাউন্ট অবস্থা</small><b>সক্রিয়</b></div></div></div><h2>অ্যাকাউন্ট পরিচালনা</h2><div class="card account-actions"><button class="go2 account-withdraw" id="a-wd">টাকা তুলুন</button><button class="go2 account-logout" id="auth-logout">লগআউট</button></div><p class="note account-foot">আপনার অ্যাকাউন্টের তথ্য নিরাপদে রাখুন। পাসওয়ার্ড কারও সঙ্গে শেয়ার করবেন না।</p><small style="display:none">অ্যাকাউন্ট আইডি (UID)</small><p id="a-uid" style="display:none;font-size:11px;word-break:break-all"></p></div>
@@ -145,9 +145,30 @@ else{await auth.signInWithEmailAndPassword(emailForPhone(email),password);}
 }catch(err){const messages={"auth/email-already-in-use":"এই Gmail দিয়ে আগে অ্যাকাউন্ট খোলা হয়েছে। লগইন করুন।","auth/invalid-credential":"মোবাইল নম্বর অথবা পাসওয়ার্ড সঠিক নয়।","auth/user-not-found":"এই Gmail-এ অ্যাকাউন্ট নেই। আগে রেজিস্টার করুন।","auth/wrong-password":"পাসওয়ার্ড সঠিক নয়।","auth/weak-password":"আরও শক্তিশালী পাসওয়ার্ড দিন।","auth/too-many-requests":"অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে চেষ্টা করুন।","auth/network-request-failed":"ইন্টারনেট সংযোগ পরীক্ষা করুন।"};$("auth-error").textContent=messages[err.code]||("সমস্যা হয়েছে: "+err.message);}
 finally{$("auth-submit").disabled=false;$("auth-submit").textContent=mode==="login"?"লগইন করুন":"রেজিস্টার করুন";}
 });
-let balanceRef=null;
+let balanceRef=null, adminTasksRef=null;
+function renderAdminTasks(snapshot){
+const ul=$("task-list");ul.innerHTML="";
+const tasks=snapshot.val()||{};
+const entries=Object.entries(tasks).filter(([id,t])=>t&&t.active===true);
+if(!entries.length){const li=document.createElement("li");li.textContent="এখনো কোনো সক্রিয় টাস্ক নেই।";ul.append(li);return;}
+entries.forEach(([id,t])=>{
+const li=document.createElement("li"),info=document.createElement("div"),title=document.createElement("b"),desc=document.createElement("small"),reward=document.createElement("span"),btn=document.createElement("button");
+title.textContent=t.title||"নতুন টাস্ক";
+desc.textContent=t.description||"";
+desc.style.display="block";desc.style.color="var(--muted)";
+reward.textContent="+"+("৳"+(Number(t.reward)||0));
+btn.type="button";btn.className="go2";btn.textContent="ক্লিক করুন";
+btn.onclick=()=>{const url=String(t.url||"").trim();if(/^https?:\\/\\//i.test(url))window.open(url,"_blank","noopener,noreferrer");else alert("এই টাস্কের লিংক সঠিক নয়।");};
+info.append(title,desc);li.append(info,reward,btn);ul.append(li);
+});
+}
 auth.onAuthStateChanged(async user=>{
 if(balanceRef){balanceRef.off();balanceRef=null;}
+if(adminTasksRef){adminTasksRef.off();adminTasksRef=null;}
+if(user){
+adminTasksRef=db.ref("tasks");
+adminTasksRef.on("value",renderAdminTasks,err=>{console.error("Task list read failed:",err);$("task-list").innerHTML="<li>টাস্ক লোড করা যায়নি। Database Rules পরীক্ষা করুন।</li>";});
+}
 $("auth-screen").hidden=!!user;$("loader").hidden=true;$("home").hidden=!user;
 if(user){
 $("a-uid").textContent=user.uid;$("a-email").textContent=user.email||"Gmail পাওয়া যায়নি";
