@@ -343,8 +343,20 @@ document.addEventListener("click",e=>{if(e.target&&e.target.id==="auth-logout")a
  const spin=document.getElementById("twk-spin-go");
  const wheel=document.getElementById("twk-spin-wheel");
  const result=document.getElementById("twk-spin-result");
- const prizes=["৳১০","৳২০","৳৫০","৳৫","৳১০০","৳২","৳৩০","আবার চেষ্টা করুন"];
+ let prizes=["৳১০","৳২০","৳৫০","৳৫","৳১০০","৳২","৳৩০","আবার চেষ্টা করুন"];
  let rotation=0,busy=false,audio=null,timer=null;
+ const spinDb=firebase.database();
+ spinDb.ref("settings/spinWheel").on("value",snap=>{
+  const cfg=snap.val()||{};
+  const enabled=cfg.enabled!==false;
+  launch.hidden=!enabled;
+  const items=Array.isArray(cfg.prizes)?cfg.prizes.slice(0,8):[];
+  if(items.length===8&&items.every(v=>typeof v==="string"&&v.trim()))prizes=items.map(v=>v.trim());
+  const labels=wheel.querySelectorAll(".twk-prize");
+  labels.forEach((el,i)=>{if(prizes[i])el.textContent=prizes[i];});
+  if(!enabled){spin.disabled=true;result.textContent=cfg.offMessage||"Spin Wheel সাময়িকভাবে বন্ধ আছে।";}
+  else{spin.disabled=false;if(result.textContent==="Spin Wheel সাময়িকভাবে বন্ধ আছে।")result.textContent="তোমার পুরস্কার অপেক্ষা করছে!";}
+ },err=>console.warn("Spin Wheel settings read failed:",err));
  let dragged=false,dragStart=null;
  launch.addEventListener("pointerdown",e=>{
   if(e.button!==undefined&&e.button!==0)return;
