@@ -70,6 +70,7 @@ h2{font:800 1.35rem "Baloo Da 2";margin:18px 0 10px}
 .twk-hub{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#fff9d7,#e5a52d 55%,#8f4e12);border:4px solid #fff1bf;color:#5b3210;font-size:23px}
 #twk-spin-go{width:min(100%,240px);border:0;border-radius:14px;padding:13px 20px;background:linear-gradient(180deg,#ffe58b,#ffb72f);color:#43260c;font:800 1.1rem "Hind Siliguri",sans-serif;box-shadow:0 4px 0 #a96519;cursor:pointer}
 #twk-spin-go:disabled{opacity:.6}
+#twk-spin-countdown{display:none;margin:0 auto 10px;padding:9px 12px;border-radius:12px;background:#ffffff12;border:1px solid #ffe19b55;color:#ffe18b;font-weight:700;font-size:.9rem;line-height:1.55}#twk-spin-countdown.active{display:block}
 #twk-spin-result{min-height:48px;margin:16px 0 0;padding:10px;border-radius:13px;background:#ffffff10;border:1px solid #ffe19b45;color:#ffe18b;font-weight:800}
 .twk-spin-note{font-size:.72rem;color:#c7bddc;margin:12px 0 0}
 @media(prefers-reduced-motion:reduce){#twk-spin-launch{animation:none}#twk-spin-wheel{transition:none}}
@@ -121,6 +122,7 @@ h2{font:800 1.35rem "Baloo Da 2";margin:18px 0 10px}
       </div>
       <div class="twk-hub">★</div>
     </div>
+    <div id="twk-spin-countdown" aria-live="polite"></div>
     <button id="twk-spin-go" type="button">🎯 স্পিন করুন</button>
     <div id="twk-spin-result" aria-live="polite">তোমার পুরস্কার অপেক্ষা করছে!</div>
     <p class="twk-spin-note">শুধু ডেমো • বাস্তব টাকা বা ব্যালেন্স যোগ হবে না</p>
@@ -345,7 +347,36 @@ document.addEventListener("click",e=>{if(e.target&&e.target.id==="auth-logout")a
  const result=document.getElementById("twk-spin-result");
  let prizes=["৳১০","৳২০","৳৫০","৳৫","৳১০০","৳২","৳৩০","আবার চেষ্টা করুন"];
  let probabilities=Array(8).fill(12.5),activePrizes=Array(8).fill(true),dailyLimit=5;
- let rotation=0,busy=false,audio=null,timer=null;
+ let rotation=0,busy=false,audio=null,timer=null,dayTimer=null,usedToday=0;
+ const countdown=document.getElementById("twk-spin-countdown");
+ function dhakaDateKey(){
+  const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+  return p.find(x=>x.type==="year").value+"-"+p.find(x=>x.type==="month").value+"-"+p.find(x=>x.type==="day").value;
+ }
+ function nextDhakaMidnight(){
+  const p=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Dhaka",year:"numeric",month:"numeric",day:"numeric"}).formatToParts(new Date());
+  const y=Number(p.find(x=>x.type==="year").value),m=Number(p.find(x=>x.type==="month").value),d=Number(p.find(x=>x.type==="day").value);
+  return Date.UTC(y,m-1,d+1)-6*60*60*1000;
+ }
+ function showDailyCountdown(){
+  const tick=()=>{
+   const left=nextDhakaMidnight()-Date.now();
+   if(left<=0){clearInterval(dayTimer);dayTimer=null;countdown.classList.remove("active");countdown.textContent="";usedToday=0;spin.disabled=false;spin.textContent="🎯 স্পিন করুন";result.textContent="নতুন দিনের স্পিন শুরু হয়েছে!";return;}
+   const total=Math.floor(left/1000),hh=String(Math.floor(total/3600)).padStart(2,"0"),mm=String(Math.floor(total%3600/60)).padStart(2,"0"),ss=String(total%60).padStart(2,"0");
+   countdown.textContent="আজকের স্পিন শেষ। ("+usedToday+"/"+dailyLimit+") আগামীকাল আবার চেষ্টা করুন।\nআবার চালু হবে: "+hh+":"+mm+":"+ss;
+   countdown.classList.add("active");spin.disabled=true;spin.textContent="⏳ আগামীকাল আবার চেষ্টা করুন";
+  };
+  clearInterval(dayTimer);tick();dayTimer=setInterval(tick,1000);
+ }
+ async function refreshDailyUsage(){
+  try{
+   const user=firebase.auth().currentUser;if(!user)return;
+   const snap=await spinDb.ref("spinWheelUsage/"+user.uid+"/"+dhakaDateKey()).once("value");
+   usedToday=Number(snap.val())||0;
+   if(usedToday>=dailyLimit)showDailyCountdown();
+   else{clearInterval(dayTimer);dayTimer=null;countdown.classList.remove("active");countdown.textContent="";spin.disabled=false;spin.textContent="🎯 স্পিন করুন";}
+  }catch(e){console.warn("Daily spin usage check failed:",e);}
+ }
  const spinDb=firebase.database();
  spinDb.ref("settings/spinWheel").on("value",snap=>{
   const cfg=snap.val()||{};
@@ -393,6 +424,7 @@ document.addEventListener("click",e=>{if(e.target&&e.target.id==="auth-logout")a
  launch.addEventListener("click",()=>{
   if(dragged){dragged=false;return;}
   modal.hidden=false;
+  refreshDailyUsage();
  });
  function hide(){if(!busy)modal.hidden=true;}
  close.addEventListener("click",hide);
@@ -414,11 +446,11 @@ document.addEventListener("click",e=>{if(e.target&&e.target.id==="auth-logout")a
   try{
    const user=firebase.auth().currentUser;
    if(!user)throw Error("স্পিন করতে লগইন করুন।");
-   const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
-   const dateKey=parts.find(p=>p.type==="year").value+"-"+parts.find(p=>p.type==="month").value+"-"+parts.find(p=>p.type==="day").value;
+   const dateKey=dhakaDateKey();
    const usageRef=spinDb.ref("spinWheelUsage/"+user.uid+"/"+dateKey);
    const attempt=await usageRef.transaction(current=>{const used=Number(current)||0;if(used>=dailyLimit)return;return used+1;});
-   if(!attempt.committed){const used=Number(attempt.snapshot.val())||0;throw Error("আজকের স্পিন শেষ। ("+used+"/"+dailyLimit+") আগামীকাল আবার চেষ্টা করুন।");}
+   usedToday=Number(attempt.snapshot.val())||0;
+   if(!attempt.committed){showDailyCountdown();throw Error("আজকের স্পিন শেষ। ("+usedToday+"/"+dailyLimit+") আগামীকাল আবার চেষ্টা করুন।");}
   }catch(e){result.textContent=e.message||"স্পিনের হিসাব যাচাই করা যায়নি।";spin.disabled=false;spin.textContent="🎯 আবার স্পিন করুন";busy=false;return;}
   result.textContent="🎡 চাকা ঘুরছে…";
   try{if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")await audio.resume();}catch(e){}
@@ -429,7 +461,7 @@ document.addEventListener("click",e=>{if(e.target&&e.target.id==="auth-logout")a
   const stop=(360-(winner*45+22.5)+360)%360,current=rotation%360;
   rotation+=1800+((stop-current+360)%360);wheel.style.transform="rotate("+rotation+"deg)";
   let ticks=0;timer=setInterval(()=>{tone(600+(ticks%4)*90,.06,.045,"square");ticks++;if(ticks>=24)clearInterval(timer);},205);
-  setTimeout(()=>{clearInterval(timer);winSound();result.textContent=winner===7?"😊 আবার চেষ্টা করো!":"🎉 অভিনন্দন! তুমি পেয়েছ "+prizes[winner]+"!";spin.disabled=false;spin.textContent="🎯 আবার স্পিন করুন";busy=false;},5350);
+  setTimeout(()=>{clearInterval(timer);winSound();result.textContent=winner===7?"😊 আবার চেষ্টা করো!":"🎉 অভিনন্দন! তুমি পেয়েছ "+prizes[winner]+"!";busy=false;if(usedToday>=dailyLimit)showDailyCountdown();else{spin.disabled=false;spin.textContent="🎯 আবার স্পিন করুন";}},5350);
  });
 })();
 </script>
