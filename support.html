@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>সাপোর্ট - Tap Win Koro</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f2fc;color:#211638;font-family:Arial,sans-serif;padding:18px}
+.wrap{max-width:520px;margin:22px auto}.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}.back{border:0;border-radius:12px;background:#e9ddff;color:#512a8c;padding:11px 15px;font-weight:700}.card{background:#fff;border-radius:20px;padding:22px;box-shadow:0 8px 28px #34205a12}.brand{color:#7543bd;font-size:13px;font-weight:700}.title{margin:7px 0 10px;font-size:25px}.message{white-space:pre-wrap;line-height:1.7;color:#665b76}.links{display:grid;gap:12px;margin-top:22px}.link{display:block;text-decoration:none;text-align:center;padding:14px;border-radius:13px;background:#7441bd;color:#fff;font-weight:700}.link.alt{background:#eee7f8;color:#4f2a82}.status{text-align:center;padding:30px 15px;color:#665b76}
+</style>
+</head>
+<body><main class="wrap">
+<div class="top"><button class="back" onclick="location.href='index.html'">← ফিরে যান</button><strong>Tap Win Koro</strong></div>
+<section class="card"><div class="brand">CUSTOMER SUPPORT</div><h1 class="title" id="supportTitle">সাপোর্ট</h1><p class="message" id="supportMessage">সাপোর্টের তথ্য লোড হচ্ছে…</p><div class="links" id="supportLinks"></div><div class="status" id="supportStatus" hidden></div></section>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+(function(){
+const config={apiKey:"AIzaSyC42QyNDbsdg7BOMKg6hQyEmp6pQpwxfmw",authDomain:"tap-win-kore.firebaseapp.com",databaseURL:"https://tap-win-kore-default-rtdb.firebaseio.com",projectId:"tap-win-kore",storageBucket:"tap-win-kore.firebasestorage.app",messagingSenderId:"181635661498",appId:"1:181635661498:web:dcae49fb637909c3494c83"};
+if(!firebase.apps.length)firebase.initializeApp(config);
+const auth=firebase.auth(),db=firebase.database(),$=id=>document.getElementById(id);
+function status(msg){$("supportMessage").textContent="";$("supportLinks").innerHTML="";$("supportStatus").hidden=false;$("supportStatus").textContent=msg}
+function addLink(label,value,kind){if(!value)return;let href=value.trim();if(kind==="email"&&!href.startsWith("mailto:"))href="mailto:"+href;if(kind==="phone"&&!href.startsWith("tel:"))href="tel:"+href;if(kind!=="email"&&kind!=="phone"&&!/^https:\/\//i.test(href))return;const a=document.createElement("a");a.className="link"+(kind==="telegram"?" alt":"");a.href=href;a.target="_blank";a.rel="noopener noreferrer";a.textContent=label;$("supportLinks").appendChild(a)}
+auth.onAuthStateChanged(async user=>{if(!user){status("সাপোর্ট দেখতে আগে ইউজার অ্যাপে লগইন করুন।");return}try{const snap=await db.ref("settings/support").once("value"),v=snap.val()||{};if(v.enabled!==true){status(v.offMessage||"সাপোর্ট সাময়িকভাবে বন্ধ আছে। পরে আবার চেষ্টা করুন।");return}$("supportTitle").textContent=v.title||"সাপোর্ট";$("supportMessage").textContent=v.message||"কোনো সাপোর্ট তথ্য দেওয়া হয়নি।";$("supportStatus").hidden=true;addLink("WhatsApp সাপোর্ট",v.whatsapp,"whatsapp");addLink("Telegram সাপোর্ট",v.telegram,"telegram");addLink("ইমেইল করুন",v.email,"email");addLink("ফোন করুন",v.phone,"phone");if(!$("supportLinks").children.length)$("supportStatus").hidden=false,$("supportStatus").textContent="যোগাযোগের তথ্য এখনো যোগ করা হয়নি।"}catch(e){status("সাপোর্ট লোড হয়নি। Firebase Rules পরীক্ষা করুন।")}})
+})();
+</script></body></html>
