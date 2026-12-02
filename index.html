@@ -344,7 +344,7 @@ document.addEventListener("click",e=>{if(e.target&&e.target.id==="auth-logout")a
  const wheel=document.getElementById("twk-spin-wheel");
  const result=document.getElementById("twk-spin-result");
  let prizes=["৳১০","৳২০","৳৫০","৳৫","৳১০০","৳২","৳৩০","আবার চেষ্টা করুন"];
- let probabilities=Array(8).fill(12.5),activePrizes=Array(8).fill(true);
+ let probabilities=Array(8).fill(12.5),activePrizes=Array(8).fill(true),dailyLimit=5;
  let rotation=0,busy=false,audio=null,timer=null;
  const spinDb=firebase.database();
  spinDb.ref("settings/spinWheel").on("value",snap=>{
@@ -355,6 +355,7 @@ document.addEventListener("click",e=>{if(e.target&&e.target.id==="auth-logout")a
   if(items.length===8&&items.every(v=>typeof v==="string"&&v.trim()))prizes=items.map(v=>v.trim());
   if(Array.isArray(cfg.probabilities)&&cfg.probabilities.length===8&&cfg.probabilities.every(v=>Number.isFinite(Number(v))&&Number(v)>=0))probabilities=cfg.probabilities.map(Number);
   if(Array.isArray(cfg.activePrizes)&&cfg.activePrizes.length===8)activePrizes=cfg.activePrizes.map(v=>v!==false);
+  dailyLimit=Number.isInteger(Number(cfg.dailyLimit))&&Number(cfg.dailyLimit)>=1?Number(cfg.dailyLimit):5;
   const labels=wheel.querySelectorAll(".twk-prize");
   labels.forEach((el,i)=>{if(prizes[i])el.textContent=prizes[i];});
   if(!enabled){spin.disabled=true;result.textContent=cfg.offMessage||"Spin Wheel সাময়িকভাবে বন্ধ আছে।";}
@@ -409,6 +410,16 @@ document.addEventListener("click",e=>{if(e.target&&e.target.id==="auth-logout")a
  function winSound(){tone(880,.23,.13);setTimeout(()=>tone(1175,.28,.13),170);setTimeout(()=>tone(1480,.45,.13),360);}
  spin.addEventListener("click",async()=>{
   if(busy)return;busy=true;spin.disabled=true;spin.textContent="⏳ ঘুরছে...";
+  result.textContent="🎡 স্পিনের হিসাব যাচাই হচ্ছে…";
+  try{
+   const user=firebase.auth().currentUser;
+   if(!user)throw Error("স্পিন করতে লগইন করুন।");
+   const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+   const dateKey=parts.find(p=>p.type==="year").value+"-"+parts.find(p=>p.type==="month").value+"-"+parts.find(p=>p.type==="day").value;
+   const usageRef=spinDb.ref("spinWheelUsage/"+user.uid+"/"+dateKey);
+   const attempt=await usageRef.transaction(current=>{const used=Number(current)||0;if(used>=dailyLimit)return;return used+1;});
+   if(!attempt.committed){const used=Number(attempt.snapshot.val())||0;throw Error("আজকের স্পিন শেষ। ("+used+"/"+dailyLimit+") আগামীকাল আবার চেষ্টা করুন।");}
+  }catch(e){result.textContent=e.message||"স্পিনের হিসাব যাচাই করা যায়নি।";spin.disabled=false;spin.textContent="🎯 আবার স্পিন করুন";busy=false;return;}
   result.textContent="🎡 চাকা ঘুরছে…";
   try{if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")await audio.resume();}catch(e){}
   const eligible=activePrizes.map((active,i)=>({active,weight:Math.max(0,Number(probabilities[i])||0),index:i})).filter(x=>x.active&&x.weight>0);
