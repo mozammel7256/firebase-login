@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ইউজার তালিকা — Tap Win Koro Admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:18px;background:#f3f4fb;color:#20243a;font-family:system-ui,"Noto Sans Bengali",sans-serif}main{max-width:760px;margin:auto}h1{font-size:1.35rem;margin:8px 0 16px}.card{background:#fff;border:1px solid #e4e6f0;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 5px 18px #1d28500b}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row strong{flex:1}button{border:0;border-radius:10px;padding:10px 14px;background:#5145a8;color:#fff;font:inherit;cursor:pointer}input{width:100%;padding:12px;border:1px solid #d8dbea;border-radius:10px;font:inherit;margin:8px 0 14px}.muted{color:#74798d;font-size:.92rem}.item{border:1px solid #e7e8f0;border-radius:12px;padding:13px;margin:10px 0}.item b{display:block;font-size:1rem}.item p{margin:5px 0;overflow-wrap:anywhere}.empty{text-align:center;padding:22px;color:#74798d}
+</style></head><body><main>
+<div class="card row"><strong>Tap Win Koro — ইউজার তালিকা</strong><button id="back">ফিরে যান</button></div>
+<div class="card"><h1>সকল ইউজার</h1><p class="muted">Firebase-এ সংরক্ষিত ইউজারদের তথ্য এখানে দেখা যাবে।</p><input id="search" type="search" placeholder="নাম, Gmail বা UID দিয়ে খুঁজুন"><div id="userList">ইউজার লোড হচ্ছে…</div></div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+(function(){
+const config={apiKey:"AIzaSyC42QyNDbsdg7BOMKg6hQyEmp6pQpwxfmw",authDomain:"tap-win-kore.firebaseapp.com",databaseURL:"https://tap-win-kore-default-rtdb.firebaseio.com",projectId:"tap-win-kore",storageBucket:"tap-win-kore.firebasestorage.app",messagingSenderId:"181635661498",appId:"1:181635661498:web:dcae49fb637909c3494c83"};
+const app=firebase.apps.find(x=>x.name==="adminPanel")||firebase.initializeApp(config,"adminPanel"),auth=app.auth(),db=app.database(),$=id=>document.getElementById(id);
+let users=[];$("back").onclick=()=>location.href="admin.html";
+function render(){const q=$("search").value.trim().toLowerCase(),host=$("userList");host.innerHTML="";const list=users.filter(x=>(x.name+" "+x.email+" "+x.uid).toLowerCase().includes(q));if(!list.length){host.textContent="কোনো ইউজার পাওয়া যায়নি।";return;}list.forEach(u=>{const el=document.createElement("div");el.className="item";const name=document.createElement("b");name.textContent=u.name||"নাম দেওয়া হয়নি";const email=document.createElement("p");email.textContent="Gmail: "+(u.email||"—");const uid=document.createElement("p");uid.textContent="UID: "+u.uid;const bal=document.createElement("p");bal.textContent="ব্যালেন্স: ৳"+(Number(u.balance)||0);el.append(name,email,uid,bal);host.append(el)});}
+$("search").addEventListener("input",render);
+auth.onAuthStateChanged(async user=>{if(!user){location.replace("admin.html");return;}try{const check=await db.ref("admins/"+user.uid+"/enabled").once("value");if(check.val()!==true){await auth.signOut();location.replace("admin.html");return;}const snap=await db.ref("users").once("value"),data=snap.val()||{};users=Object.keys(data).map(uid=>{const u=data[uid]||{},p=u.profile||{};return{uid,name:p.name||p.phone||"",email:p.email||"",balance:u.balance||0}}).sort((a,b)=>a.name.localeCompare(b.name));render();}catch(e){$("userList").textContent="ইউজার লোড হয়নি: "+e.message;}});
+})();
+</script></body></html>
