@@ -344,6 +344,7 @@ document.addEventListener("click",e=>{if(e.target&&e.target.id==="auth-logout")a
  const wheel=document.getElementById("twk-spin-wheel");
  const result=document.getElementById("twk-spin-result");
  let prizes=["৳১০","৳২০","৳৫০","৳৫","৳১০০","৳২","৳৩০","আবার চেষ্টা করুন"];
+ let probabilities=Array(8).fill(12.5),activePrizes=Array(8).fill(true);
  let rotation=0,busy=false,audio=null,timer=null;
  const spinDb=firebase.database();
  spinDb.ref("settings/spinWheel").on("value",snap=>{
@@ -352,6 +353,8 @@ document.addEventListener("click",e=>{if(e.target&&e.target.id==="auth-logout")a
   launch.hidden=!enabled;
   const items=Array.isArray(cfg.prizes)?cfg.prizes.slice(0,8):[];
   if(items.length===8&&items.every(v=>typeof v==="string"&&v.trim()))prizes=items.map(v=>v.trim());
+  if(Array.isArray(cfg.probabilities)&&cfg.probabilities.length===8&&cfg.probabilities.every(v=>Number.isFinite(Number(v))&&Number(v)>=0))probabilities=cfg.probabilities.map(Number);
+  if(Array.isArray(cfg.activePrizes)&&cfg.activePrizes.length===8)activePrizes=cfg.activePrizes.map(v=>v!==false);
   const labels=wheel.querySelectorAll(".twk-prize");
   labels.forEach((el,i)=>{if(prizes[i])el.textContent=prizes[i];});
   if(!enabled){spin.disabled=true;result.textContent=cfg.offMessage||"Spin Wheel সাময়িকভাবে বন্ধ আছে।";}
@@ -408,7 +411,11 @@ document.addEventListener("click",e=>{if(e.target&&e.target.id==="auth-logout")a
   if(busy)return;busy=true;spin.disabled=true;spin.textContent="⏳ ঘুরছে...";
   result.textContent="🎡 চাকা ঘুরছে…";
   try{if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")await audio.resume();}catch(e){}
-  const winner=Math.floor(Math.random()*8),stop=(360-(winner*45+22.5)+360)%360,current=rotation%360;
+  const eligible=activePrizes.map((active,i)=>({active,weight:Math.max(0,Number(probabilities[i])||0),index:i})).filter(x=>x.active&&x.weight>0);
+  const totalWeight=eligible.reduce((sum,x)=>sum+x.weight,0);
+  let pick=Math.random()*totalWeight,winner=eligible.length?eligible[eligible.length-1].index:7;
+  for(const item of eligible){pick-=item.weight;if(pick<0){winner=item.index;break;}}
+  const stop=(360-(winner*45+22.5)+360)%360,current=rotation%360;
   rotation+=1800+((stop-current+360)%360);wheel.style.transform="rotate("+rotation+"deg)";
   let ticks=0;timer=setInterval(()=>{tone(600+(ticks%4)*90,.06,.045,"square");ticks++;if(ticks>=24)clearInterval(timer);},205);
   setTimeout(()=>{clearInterval(timer);winSound();result.textContent=winner===7?"😊 আবার চেষ্টা করো!":"🎉 অভিনন্দন! তুমি পেয়েছ "+prizes[winner]+"!";spin.disabled=false;spin.textContent="🎯 আবার স্পিন করুন";busy=false;},5350);
