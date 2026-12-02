@@ -298,6 +298,7 @@ info.append(title,desc);li.append(photo,info,reward,actionBtn);ul.append(li);
 });
 }
 auth.onAuthStateChanged(async user=>{
+dailyBonusLastClaimAt=0;dailyBonusSettings={enabled:false,amount:1};renderDailyBonus();
 if(balanceRef){balanceRef.off();balanceRef=null;}
 if(adminTasksRef){adminTasksRef.off();adminTasksRef=null;}
 if(userWithdrawalsRef){userWithdrawalsRef.off();userWithdrawalsRef=null;}
