@@ -382,6 +382,7 @@ document.addEventListener("click",e=>{if(e.target&&e.target.id==="auth-logout")a
   const cfg=snap.val()||{};
   const enabled=cfg.enabled!==false;
   launch.hidden=!enabled;
+  if(!enabled){modal.hidden=true;}
   const items=Array.isArray(cfg.prizes)?cfg.prizes.slice(0,8):[];
   if(items.length===8&&items.every(v=>typeof v==="string"&&v.trim()))prizes=items.map(v=>v.trim());
   if(Array.isArray(cfg.probabilities)&&cfg.probabilities.length===8&&cfg.probabilities.every(v=>Number.isFinite(Number(v))&&Number(v)>=0))probabilities=cfg.probabilities.map(Number);
