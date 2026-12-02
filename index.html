@@ -52,7 +52,7 @@ h2{font:800 1.35rem "Baloo Da 2";margin:18px 0 10px}
 .ref-hero{background:linear-gradient(135deg,#24164f,#49317d);color:#fff;border:0}.ref-hero .muted{color:#ded5f5}.ref-code{background:rgba(255,255,255,.12);border:1px dashed rgba(255,255,255,.5);border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;letter-spacing:.04em;overflow-wrap:anywhere}.ref-link{font-size:.82rem;overflow-wrap:anywhere;color:#ded5f5}.ref-share{background:linear-gradient(135deg,var(--coin1),var(--coin2));color:#382300;font-weight:800}.ref-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ref-mini .card{margin:0;text-align:center;padding:12px 5px}.ref-mini b{display:block;font-size:1.25rem}.ref-mini span{font-size:.78rem;color:var(--muted)}.ref-history-item{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.ref-history-item:last-child{border:0}.ref-status{font-size:.78rem;font-weight:700}.ref-rules{padding-left:22px;margin:8px 0}.ref-rules li{padding:4px 0;color:var(--muted)}
 
 /* Floating Spin Wheel */
-#twk-spin-launch{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;z-index:30;width:48px;height:48px;border:3px solid #ffe7a0;border-radius:50%;background:conic-gradient(#ffcf48 0 45deg,#ff6868 45deg 90deg,#9674f2 90deg 135deg,#43c8a7 135deg 180deg,#ffcf48 180deg 225deg,#ff6868 225deg 270deg,#9674f2 270deg 315deg,#43c8a7 315deg);box-shadow:0 4px 16px #0005;display:grid;place-items:center;color:#38204f;font-size:23px;cursor:pointer;animation:twk-spin-bob 3s ease-in-out infinite}
+#twk-spin-launch{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;z-index:30;width:48px;height:48px;border:3px solid #ffe7a0;border-radius:50%;background:conic-gradient(#ffcf48 0 45deg,#ff6868 45deg 90deg,#9674f2 90deg 135deg,#43c8a7 135deg 180deg,#ffcf48 180deg 225deg,#ff6868 225deg 270deg,#9674f2 270deg 315deg,#43c8a7 315deg);box-shadow:0 4px 16px #0005;display:grid;place-items:center;color:#38204f;font-size:23px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;animation:none}#twk-spin-launch:active{cursor:grabbing;transform:scale(.96)}
 #twk-spin-launch:after{content:"★";width:20px;height:20px;border-radius:50%;background:#fff0b8;display:grid;place-items:center;font-size:13px;box-shadow:0 1px 5px #0005}
 @keyframes twk-spin-bob{50%{transform:translateY(3px) rotate(8deg)}}
 #twk-spin-modal{position:fixed;inset:0;z-index:1000;background:#100b24df;display:flex;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(7px)}
@@ -345,7 +345,39 @@ document.addEventListener("click",e=>{if(e.target&&e.target.id==="auth-logout")a
  const result=document.getElementById("twk-spin-result");
  const prizes=["৳১০","৳২০","৳৫০","৳৫","৳১০০","৳২","৳৩০","আবার চেষ্টা করুন"];
  let rotation=0,busy=false,audio=null,timer=null;
- launch.addEventListener("click",()=>{modal.hidden=false;});
+ let dragged=false,dragStart=null;
+ launch.addEventListener("pointerdown",e=>{
+  if(e.button!==undefined&&e.button!==0)return;
+  dragged=false;
+  const rect=launch.getBoundingClientRect();
+  dragStart={x:e.clientX,y:e.clientY,left:rect.left,top:rect.top,pointerId:e.pointerId};
+  launch.style.left=rect.left+"px";
+  launch.style.top=rect.top+"px";
+  launch.style.right="auto";
+  launch.style.bottom="auto";
+  launch.setPointerCapture(e.pointerId);
+ });
+ launch.addEventListener("pointermove",e=>{
+  if(!dragStart||dragStart.pointerId!==e.pointerId)return;
+  const dx=e.clientX-dragStart.x,dy=e.clientY-dragStart.y;
+  if(Math.abs(dx)>5||Math.abs(dy)>5)dragged=true;
+  if(!dragged)return;
+  const maxLeft=Math.max(0,window.innerWidth-launch.offsetWidth);
+  const maxTop=Math.max(0,window.innerHeight-launch.offsetHeight);
+  launch.style.left=Math.max(0,Math.min(maxLeft,dragStart.left+dx))+"px";
+  launch.style.top=Math.max(0,Math.min(maxTop,dragStart.top+dy))+"px";
+ });
+ function endDrag(e){
+  if(!dragStart)return;
+  if(launch.hasPointerCapture&&launch.hasPointerCapture(e.pointerId))launch.releasePointerCapture(e.pointerId);
+  dragStart=null;
+ }
+ launch.addEventListener("pointerup",endDrag);
+ launch.addEventListener("pointercancel",endDrag);
+ launch.addEventListener("click",()=>{
+  if(dragged){dragged=false;return;}
+  modal.hidden=false;
+ });
  function hide(){if(!busy)modal.hidden=true;}
  close.addEventListener("click",hide);
  modal.addEventListener("click",e=>{if(e.target===modal)hide();});
