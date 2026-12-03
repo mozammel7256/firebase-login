@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>কার রেসিং গেম</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#101827;color:#fff;font-family:Arial,sans-serif;padding:14px;text-align:center}.game{max-width:420px;margin:0 auto;background:#111827;border-radius:18px;padding:10px}.top{display:flex;justify-content:space-between;padding:8px;font-weight:700}canvas{display:block;width:100%;max-height:72vh;object-fit:contain;border-radius:12px;background:#263238;touch-action:none}.btn{width:100%;border:0;border-radius:12px;padding:13px;margin-top:10px;font-size:17px;font-weight:800;cursor:pointer}.start{background:#fbbf24;color:#241600}.controls{display:flex;gap:14px}.control{background:#374151;color:white;flex:1}small{display:block;color:#d1d5db;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="game"><h2>🏎️ কার রেসিং</h2><div class="top"><span>স্কোর: <b id="car-score">০</b></span><span id="car-status">রেডি?</span></div><canvas id="car-canvas" width="360" height="560"></canvas><button class="btn start" id="car-start" type="button">▶ গেম শুরু করুন</button><div class="controls"><button class="btn control" id="car-left" type="button">◀ বামে</button><button class="btn control" id="car-right" type="button">ডানে ▶</button></div><small>বাটন চেপে বা স্ক্রিনের বাম/ডান পাশে টাচ করে গাড়ি চালান</small></div>
+<script>
+(function(){
+const $=id=>document.getElementById(id),canvas=$("car-canvas");const ctx=canvas.getContext("2d"),W=360,H=560;
+let player=1,obstacles=[],score=0,running=false,raf=0,last=0,spawn=0,speed=4,held={left:false,right:false};
+function draw(){
+ctx.clearRect(0,0,W,H);ctx.fillStyle="#287a45";ctx.fillRect(0,0,W,H);ctx.fillStyle="#343b43";ctx.fillRect(45,0,270,H);
+ctx.strokeStyle="#f8fafc";ctx.lineWidth=5;ctx.setLineDash([28,24]);ctx.lineDashOffset=-(score*2)%52;ctx.beginPath();ctx.moveTo(135,0);ctx.lineTo(135,H);ctx.moveTo(225,0);ctx.lineTo(225,H);ctx.stroke();ctx.setLineDash([]);
+function car(x,y,color){ctx.fillStyle=color;ctx.fillRect(x-20,y-36,40,70);ctx.fillStyle="#c9f0ff";ctx.fillRect(x-14,y-25,28,18);ctx.fillStyle="#111827";ctx.fillRect(x-16,y+12,32,13);ctx.fillStyle="#fef08a";ctx.fillRect(x-16,y-34,8,5);ctx.fillRect(x+8,y-34,8,5);}
+car(90+player*90,465,"#ef4444");obstacles.forEach(o=>car(90+o.lane*90,o.y,"#2563eb"));
+if(!running){ctx.fillStyle="#0009";ctx.fillRect(0,0,W,H);ctx.fillStyle="white";ctx.textAlign="center";ctx.font="bold 26px Arial";ctx.fillText(score?"গেম ওভার":"READY TO RACE",180,250);ctx.font="16px Arial";ctx.fillText(score?"আবার খেলতে START চাপুন":"START চাপুন",180,285);}
+}
+function end(){running=false;cancelAnimationFrame(raf);$("car-status").textContent="গেম ওভার";$("car-start").textContent="↻ আবার খেলুন";draw();}
+function frame(t){if(!running)return;const dt=Math.min(32,t-last||16);last=t;spawn+=dt;if(spawn>Math.max(420,1000-score*3)){spawn=0;obstacles.push({lane:Math.floor(Math.random()*3),y:-70});}
+if(held.left)player=Math.max(0,player-.12);if(held.right)player=Math.min(2,player+.12);
+obstacles.forEach(o=>o.y+=speed*dt/16);obstacles=obstacles.filter(o=>{if(o.y>H+40){score+=10;$("car-score").textContent=String(score).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);return false;}return true;});
+const px=90+player*90;for(const o of obstacles){if(Math.abs(px-(90+o.lane*90))<28&&o.y>405&&o.y<510){end();return;}}
+speed=4+Math.min(7,score/100);draw();raf=requestAnimationFrame(frame);}
+function start(){cancelAnimationFrame(raf);player=1;obstacles=[];score=0;speed=4;spawn=0;last=0;running=true;$("car-score").textContent="০";$("car-status").textContent="চলছে";$("car-start").textContent="গেম চলছে…";raf=requestAnimationFrame(frame);}
+$("car-start").addEventListener("click",start);
+function bind(id,key){const b=$(id);b.addEventListener("pointerdown",e=>{e.preventDefault();held[key]=true;});["pointerup","pointercancel","pointerleave"].forEach(ev=>b.addEventListener(ev,()=>held[key]=false));}
+bind("car-left","left");bind("car-right","right");
+canvas.addEventListener("pointerdown",e=>{if(!running)return;const r=canvas.getBoundingClientRect();const x=(e.clientX-r.left)/r.width;if(x<.5)player=Math.max(0,player-1);else player=Math.min(2,player+1);});
+draw();
+})();
+</script>
+</body>
+</html>
