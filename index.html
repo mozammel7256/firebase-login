@@ -205,8 +205,7 @@ h2{font:800 1.35rem "Baloo Da 2";margin:18px 0 10px}
 @media(max-width:360px){.vip-current{grid-template-columns:1fr;text-align:center}.vip-emblem{margin:auto}.vip-upgrade{align-items:flex-start;flex-direction:column}}
 
 
-.nav .nav-vip-icon{display:inline-grid;place-items:center;width:27px;height:27px;margin:0 auto 1px;border:1px solid #e7bd55;border-radius:9px;background:linear-gradient(145deg,#5b278f,#29104f);box-shadow:0 2px 7px rgba(25,8,49,.22),inset 0 0 0 1px rgba(255,232,157,.12);color:#ffe17a;font-family:Georgia,serif;font-size:22px;line-height:1;text-shadow:0 1px 3px #8b5712}
-.nav button.on .nav-vip-icon{background:linear-gradient(145deg,#ffe9a0,#d99b24);color:#482600;border-color:#fff0ad;text-shadow:none;box-shadow:0 2px 8px rgba(191,133,30,.3)}
+.nav .nav-icon{display:inline-grid;place-items:center;width:27px;height:27px;margin:0 auto 1px;border:1px solid #e7bd55;border-radius:9px;background:linear-gradient(145deg,#5b278f,#29104f);box-shadow:0 2px 7px rgba(25,8,49,.22),inset 0 0 0 1px rgba(255,232,157,.12);color:#ffe17a;font-size:20px;line-height:1;text-shadow:0 1px 3px #8b5712}.nav-vip-icon{font-family:Georgia,serif;font-size:22px}.nav button.on .nav-icon{background:linear-gradient(145deg,#ffe9a0,#d99b24);color:#482600;border-color:#fff0ad;text-shadow:none;box-shadow:0 2px 8px rgba(191,133,30,.3)}
 </style>
 </head>
 <body>
@@ -311,7 +310,7 @@ h2{font:800 1.35rem "Baloo Da 2";margin:18px 0 10px}
 </div>
 
 <div class="toast" id="toast" role="status"></div>
-<nav class="nav" aria-label="মেনু"><button data-go="home" class="on">⌂<br>হোম</button><button data-go="tasks">▤<br>টাস্ক</button><button data-go="refer">♧<br>রেফার</button><button data-go="vip"><span class="nav-vip-icon">♛</span><br>VIP</button><button data-go="account">☺<br>একাউন্ট</button></nav>
+<nav class="nav" aria-label="মেনু"><button data-go="home" class="on"><span class="nav-icon">⌂</span><br>হোম</button><button data-go="tasks"><span class="nav-icon">▤</span><br>টাস্ক</button><button data-go="refer"><span class="nav-icon">♧</span><br>রেফার</button><button data-go="vip"><span class="nav-icon nav-vip-icon">♛</span><br>VIP</button><button data-go="account"><span class="nav-icon">☺</span><br>একাউন্ট</button></nav>
 </section>
 <script>
 (function(){
