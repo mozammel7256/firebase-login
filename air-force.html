@@ -10,7 +10,7 @@
 </head>
 <body><main class="wrap">
 <section class="home" id="home"><h1>AIR FORCE</h1><div class="sub">SPACE SHOOTING BATTLE</div><div class="plane">✈️</div><p>শত্রু বিমান ধ্বংস করুন, গুলি এড়িয়ে চলুন!</p><button class="btn play" id="play">▶ PLAY NOW</button><button class="btn money" id="open-prize">🏆 PRIZE MONEY</button><button class="btn back" onclick="location.href='index.html#games'">← গেমসে ফিরে যান</button></section>
-<section class="game hidden" id="game"><div class="hud"><span>স্কোর: <b id="score">০</b></span><span>❤️ জীবন: <b id="lives">৩</b></span></div><canvas id="field" width="400" height="620"></canvas><div class="controls"><button class="btn" id="left">◀ বামে</button><button class="btn" id="right">ডানে ▶</button></div><button class="btn back" id="home">HOME</button><div class="toast" id="game-msg">বিমান সরাতে স্ক্রিনে আঙুল চালান</div></section>
+<section class="game hidden" id="game"><div class="hud"><span>স্কোর: <b id="score">০</b></span><span>❤️ জীবন: <b id="lives">৩</b></span></div><canvas id="field" width="400" height="620"></canvas><div class="controls"><button class="btn" id="left">◀ বামে</button><button class="btn" id="right">ডানে ▶</button></div><button class="btn back" id="home-btn">HOME</button><div class="toast" id="game-msg">বিমান সরাতে স্ক্রিনে আঙুল চালান</div></section>
 <section class="prize hidden" id="prize"><h2>🏆 PRIZE MONEY</h2><small>আপনার সব গেমের জমা স্কোর অনুযায়ী ডেমো পুরস্কার</small><strong id="prize-amount">৳০.০০</strong><p>মোট স্কোর: <b id="prize-score">০</b></p><button class="btn money" id="claim">CLAIM</button><div class="toast" id="claim-msg"></div><button class="btn back" id="prize-back">← HOME</button></section>
 </main>
 <script>
@@ -23,7 +23,7 @@ let player={x:200,y:540},enemies=[],shots=[],enemyShots=[],score=0,lives=3,playi
 function show(id){["home","game","prize"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
 function drawPlane(x,y,color,enemy=false){ctx.save();ctx.translate(x,y);if(enemy)ctx.rotate(Math.PI);ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(0,-25);ctx.lineTo(14,15);ctx.lineTo(0,9);ctx.lineTo(-14,15);ctx.closePath();ctx.fill();ctx.fillRect(-4,-3,8,25);ctx.fillStyle="#d8f4ff";ctx.fillRect(-3,-12,6,10);ctx.restore();}
 function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle="#06152c";ctx.fillRect(0,0,W,H);for(let i=0;i<55;i++){let x=(i*73)%W,y=(i*137+Date.now()/35)%H;ctx.fillStyle="#8bbce8";ctx.globalAlpha=.25+(i%4)*.12;ctx.fillRect(x,y,2,2)}ctx.globalAlpha=1;ctx.fillStyle="#45d8ff";shots.forEach(b=>{ctx.fillRect(b.x-2,b.y-10,4,13)});ctx.fillStyle="#ff6969";enemyShots.forEach(b=>{ctx.fillRect(b.x-3,b.y-3,6,11)});enemies.forEach(e=>drawPlane(e.x,e.y,"#ff555f",true));drawPlane(player.x,player.y,"#4abaff");}
-function finish(){playing=false;cancelAnimationFrame(raf);bank+=score;localStorage.setItem(KEY,String(bank));renderPrize();$("game-msg").textContent="GAME OVER — আপনার স্কোর "+bn(score);$("game-msg").style.color="#ffd66a";$("home").textContent="HOME";draw();}
+function finish(){playing=false;cancelAnimationFrame(raf);bank+=score;localStorage.setItem(KEY,String(bank));renderPrize();$("game-msg").textContent="GAME OVER — আপনার স্কোর "+bn(score);$("game-msg").style.color="#ffd66a";$("home-btn").textContent="HOME";draw();}
 function update(t){if(!playing)return;let dt=Math.min(32,t-last||16);last=t;
 if(keys.left)player.x-=6*dt/16;if(keys.right)player.x+=6*dt/16;player.x=Math.max(22,Math.min(W-22,player.x));
 enemyTimer+=dt;fireTimer+=dt;if(fireTimer>260){fireTimer=0;shots.push({x:player.x,y:player.y-25});}
@@ -36,7 +36,7 @@ for(let i=enemies.length-1;i>=0;i--){let e=enemies[i];if(Math.abs(e.x-player.x)<
 draw();raf=requestAnimationFrame(update);}
 function start(){score=0;lives=3;player={x:W/2,y:H-75};enemies=[];shots=[];enemyShots=[];enemyTimer=0;fireTimer=0;last=0;playing=true;$("score").textContent="০";$("lives").textContent="৩";$("game-msg").textContent="শত্রু বিমান গুলি ছুড়ছে—সাবধানে থাকুন";$("game-msg").style.color="#b8d8f2";$("home").textContent="HOME";show("game");draw();raf=requestAnimationFrame(update);}
 $("play").onclick=start;$("open-prize").onclick=()=>{renderPrize();show("prize")};$("prize-back").onclick=()=>show("home");$("claim").onclick=()=>{if(bank<=0){$("claim-msg").textContent="CLAIM করার মতো স্কোর নেই";return;}let amount=(bank/100).toFixed(2);bank=0;localStorage.setItem(KEY,"0");renderPrize();$("claim-msg").textContent="৳"+amount+" ডেমো পুরস্কার CLAIM হয়েছে।";};
-$("home").addEventListener("click",()=>{if(playing){playing=false;cancelAnimationFrame(raf);}show("home");});
+$("home-btn").addEventListener("click",()=>{if(playing){playing=false;cancelAnimationFrame(raf);}show("home");});
 function bind(id,k){const b=$(id);b.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=true;});["pointerup","pointercancel","pointerleave"].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false));}bind("left","left");bind("right","right");
 canvas.addEventListener("pointerdown",e=>{pointer=true;move(e);});canvas.addEventListener("pointermove",e=>{if(pointer)move(e);});["pointerup","pointercancel","pointerleave"].forEach(ev=>canvas.addEventListener(ev,()=>pointer=false));
 function move(e){if(!playing)return;const r=canvas.getBoundingClientRect();player.x=Math.max(22,Math.min(W-22,(e.clientX-r.left)/r.width*W));}
