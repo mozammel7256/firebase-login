@@ -178,6 +178,32 @@ h2{font:800 1.35rem "Baloo Da 2";margin:18px 0 10px}
 .wave-bottom-actions button{color:#ffe58b}
 .wave-bottom-actions span{border-left-color:rgba(255,226,157,.45)}
 
+
+/* VIP Level page */
+#v-vip{max-width:760px;margin:0 auto;padding:10px 0 24px;color:#fff}
+.vip-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.vip-head h2{margin:0;color:#fff;font-size:1.8rem}
+.vip-help{border:1px solid #d9a93b;border-radius:999px;background:#32145f;color:#ffe28a;padding:8px 12px;font-weight:700}
+.vip-current{display:grid;grid-template-columns:105px 1fr;gap:14px;align-items:center;padding:18px;border:1.5px solid #9b39ff;border-radius:24px;background:linear-gradient(120deg,#251044,#4b1688 65%,#210b49);box-shadow:0 8px 24px #16072d88}
+.vip-emblem{width:96px;height:96px;border-radius:22px;display:grid;place-items:center;font-size:3.8rem;background:radial-gradient(circle,#7d35ca,#241044);border:1px solid #d7a93e}
+.vip-current small,.vip-muted{color:#d9c8f2}
+.vip-current strong{display:block;font-size:1.7rem;color:#fff}
+.vip-progress{height:13px;border-radius:99px;background:#160b2b;border:1px solid #a75aff;overflow:hidden;margin:10px 0 5px}
+.vip-progress span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#a52bff,#ffe16b);width:0}
+.vip-tier-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.vip-tier{padding:13px 9px;text-align:center;border:1px solid #6e39ad;border-radius:18px;background:linear-gradient(150deg,#35145d,#1c103b);color:#fff}
+.vip-tier.active{border:2px solid #ffe16b;box-shadow:0 0 16px #d89d4b88}
+.vip-tier .ico{font-size:2.4rem}.vip-tier b{display:block;font-size:1.1rem}.vip-tier small{display:block;color:#d8c6f2}
+.vip-tier em{display:block;margin-top:7px;color:#ffe16b;font-style:normal;font-weight:800}
+.vip-benefits,.vip-upgrade{border:1px solid #b8842d;border-radius:19px;background:linear-gradient(135deg,#35145f,#1d0e3d);padding:16px;margin:12px 0}
+.vip-benefits h3,.vip-upgrade h3{margin:0 0 10px;color:#ffe16b;font-size:1.15rem}
+.vip-benefits p{margin:8px 0;color:#fff}
+.vip-upgrade{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.vip-upgrade p{margin:0;color:#e6d8f8;font-size:.9rem}
+.vip-upgrade button{border:0;border-radius:999px;padding:11px 15px;background:linear-gradient(120deg,#fff09a,#e9ad26);color:#432300;font-weight:800;white-space:nowrap}
+@media(min-width:600px){.vip-tier-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:360px){.vip-current{grid-template-columns:1fr;text-align:center}.vip-emblem{margin:auto}.vip-upgrade{align-items:flex-start;flex-direction:column}}
+
 </style>
 </head>
 <body>
@@ -264,8 +290,25 @@ h2{font:800 1.35rem "Baloo Da 2";margin:18px 0 10px}
 <div class="wave-bottom-actions"><button id="auth-logout" type="button">↪ লগআউট</button><span></span><button type="button" id="wave-language-bottom">🌐 ভাষা পরিবর্তন</button></div>
 <div style="display:none"><b id="a-email">—</b><p id="a-uid"></p></div>
 </div>
+
+<div class="view" id="v-vip" hidden>
+ <div class="vip-head"><h2>👑 VIP Level</h2><button class="vip-help" type="button" id="vip-help">? কিভাবে কাজ করে</button></div>
+ <div class="vip-current">
+  <div class="vip-emblem" id="vip-current-icon">🥈</div>
+  <div><small>আপনার বর্তমান লেভেল</small><strong id="vip-current-name">Bronze</strong><small>পরবর্তী লেভেল: <b id="vip-next-name">Silver</b></small><div class="vip-progress"><span id="vip-progress-bar"></span></div><small id="vip-progress-text">০ / ৫০০ XP</small></div>
+ </div>
+ <div class="vip-tier-grid">
+  <div class="vip-tier" data-vip-tier="Bronze"><div class="ico">🥉</div><b>Bronze</b><small>০–৫০০ XP</small><em>+৫% Bonus*</em></div>
+  <div class="vip-tier" data-vip-tier="Silver"><div class="ico">🥈</div><b>Silver</b><small>৫০১–১,৫০০ XP</small><em>+১০% Bonus*</em></div>
+  <div class="vip-tier" data-vip-tier="Gold"><div class="ico">🥇</div><b>Gold</b><small>১,৫০১–৫,০০০ XP</small><em>+১৫% Bonus*</em></div>
+  <div class="vip-tier" data-vip-tier="Diamond"><div class="ico">💎</div><b>Diamond</b><small>৫,০০১+ XP</small><em>+২৫% Bonus*</em></div>
+ </div>
+ <div class="vip-benefits"><h3>🎁 VIP Benefits</h3><p>✓ উচ্চতর earning bonus-এর সুযোগ</p><p>✓ বিশেষ রিওয়ার্ড ও ইভেন্ট</p><p>✓ অগ্রাধিকার সাপোর্ট</p><p class="vip-muted">*এগুলো প্রদর্শনী সুবিধা; অ্যাডমিন কনফিগারেশন ছাড়া বোনাস বা Withdraw সুবিধা কার্যকর হবে না।</p></div>
+ <div class="vip-upgrade"><div><h3 id="vip-upgrade-title">Upgrade your level</h3><p id="vip-upgrade-text">পরবর্তী লেভেলে যেতে আরও XP সংগ্রহ করুন</p></div><button type="button" id="vip-earn-btn">টাস্ক করুন ›</button></div>
+</div>
+
 <div class="toast" id="toast" role="status"></div>
-<nav class="nav" aria-label="মেনু"><button data-go="home" class="on">⌂<br>হোম</button><button data-go="tasks">▤<br>টাস্ক</button><button data-go="refer">♧<br>রেফার</button><button data-go="account">☺<br>মাই একাউন্ট</button></nav>
+<nav class="nav" aria-label="মেনু"><button data-go="home" class="on">⌂<br>হোম</button><button data-go="tasks">▤<br>টাস্ক</button><button data-go="refer">♧<br>রেফার</button><button data-go="vip">👑<br>VIP</button><button data-go="account">☺<br>একাউন্ট</button></nav>
 </section>
 <script>
 (function(){
@@ -291,13 +334,27 @@ function toast(s){$("toast").textContent=s;$("toast").classList.add("show");clea
 function earn(n){st.bal+=n;st.earn+=n;st.total+=n}
 const tasks=[{id:1,t:"ছোট ভিডিও দেখুন",r:2},{id:2,t:"অ্যাপ ঘুরে দেখুন",r:3},{id:3,t:"১ মিনিটের সার্ভে",r:5},{id:4,t:"ফেসবুক পেজ ফলো করুন",r:3},{id:5,t:"কয়েনে ১০ বার ট্যাপ করুন",r:1}];
 function renderTasks(){const ul=$("h-tasks");if(!ul)return;ul.innerHTML="";tasks.forEach(k=>{const done=st.done.includes(k.id),li=document.createElement("li");const info=document.createElement("div"),b=document.createElement("b"),sp=document.createElement("span"),btn=document.createElement("button");b.textContent=k.t;sp.textContent="+"+money(k.r);btn.className="go2";btn.textContent=done?"সম্পন্ন":"শুরু করুন";btn.disabled=done;info.append(b,sp);li.append(info,btn);btn.onclick=()=>{btn.disabled=true;btn.textContent="চলছে…";setTimeout(()=>{if(!st.done.includes(k.id)){st.done.push(k.id);st.tcount++;earn(k.r);save();renderAll();toast("+"+money(k.r)+" ডেমো পয়েন্ট যোগ হয়েছে")}},1800)};ul.append(li);});}
-function renderAll(){$("h-bal").textContent=money(st.bal);$("h-earn").textContent=money(st.earn);$("h-done").textContent=bn((st.ad||0)+(st.yt||0))+"/৮";$("a-bal").textContent=money(st.bal);$("a-total").textContent=money(st.total);$("a-tasks").textContent=bn(st.tcount);$("a-bonus").textContent=money(st.bonusAmount||0);$("h-refcount").textContent=bn(referralRows.length);$("a-name").value=st.name||"";$("a-av").textContent=(st.name||"ক").trim().charAt(0)||"ক";renderTasks();renderWd();renderReferral();}
+function renderVip(){
+ const xp=Math.max(0,Math.floor(Number(st.total)||0));
+ const tiers=[{name:"Bronze",icon:"🥉",min:0,max:500},{name:"Silver",icon:"🥈",min:501,max:1500},{name:"Gold",icon:"🥇",min:1501,max:5000},{name:"Diamond",icon:"💎",min:5001,max:Infinity}];
+ let idx=tiers.findIndex(t=>xp<=t.max);if(idx<0)idx=3;
+ const cur=tiers[idx],next=tiers[idx+1],start=cur.min,end=cur.max;
+ $("vip-current-icon").textContent=cur.icon;$("vip-current-name").textContent=cur.name;
+ $("vip-next-name").textContent=next?next.name:"সর্বোচ্চ লেভেল";
+ const pct=next?Math.max(0,Math.min(100,((xp-start)/(next.min-start))*100)):100;
+ $("vip-progress-bar").style.width=pct+"%";
+ $("vip-progress-text").textContent=bn(xp)+" / "+(next?bn(next.min):"MAX")+" XP · মোট আয় থেকে গণনা";
+ document.querySelectorAll(".vip-tier").forEach(el=>el.classList.toggle("active",el.dataset.vipTier===cur.name));
+ $("vip-upgrade-title").textContent=next?"Upgrade to "+next.name:"Diamond Level Unlocked";
+ $("vip-upgrade-text").textContent=next?"পরবর্তী লেভেলে যেতে আরও "+bn(Math.max(0,next.min-xp))+" XP প্রয়োজন":"তুমি সর্বোচ্চ VIP লেভেলে পৌঁছেছ!";
+}
+function renderAll(){$("h-bal").textContent=money(st.bal);$("h-earn").textContent=money(st.earn);$("h-done").textContent=bn((st.ad||0)+(st.yt||0))+"/৮";$("a-bal").textContent=money(st.bal);$("a-total").textContent=money(st.total);$("a-tasks").textContent=bn(st.tcount);$("a-bonus").textContent=money(st.bonusAmount||0);$("h-refcount").textContent=bn(referralRows.length);$("a-name").value=st.name||"";$("a-av").textContent=(st.name||"ক").trim().charAt(0)||"ক";renderTasks();renderWd();renderReferral();renderVip();}
 function renderWd(){$("w-bal").textContent=money(st.bal);const ul=$("w-hist");ul.innerHTML="";const records=st.withdrawals||[];if(!records.length){const li=document.createElement("li");li.textContent="এখনো কোনো রিকোয়েস্ট নেই।";ul.append(li);return}records.slice().reverse().forEach(h=>{const li=document.createElement("li"),d=document.createElement("div"),b=document.createElement("b"),s=document.createElement("small"),badge=document.createElement("span");b.textContent=money(h.amount);s.textContent=(h.method||"")+" · "+(h.phone||"");badge.textContent=h.status==="paid"?"সম্পন্ন":h.status==="rejected"?"বাতিল":h.status==="processing"?"যাচাই হচ্ছে":"অপেক্ষমাণ";badge.style.color=h.status==="paid"?"#16835e":h.status==="rejected"?"#c03958":"#a36a00";d.append(b,s);li.append(d,badge);ul.append(li)})}window.setTapWinWithdrawals=records=>{st.withdrawals=records||[];renderWd()};
 window.tapWinWithdrawSettings={enabled:true,minAmount:50,maxAmount:0,methods:{বিকাশ:true,নগদ:true,রকেট:true}};window.setTapWinWithdrawSettings=settings=>{const v=settings||{};window.tapWinWithdrawSettings={enabled:v.enabled!==false,minAmount:Math.max(1,Number(v.minAmount)||50),maxAmount:Math.max(0,Number(v.maxAmount)||0),methods:{বিকাশ:!v.methods||v.methods["বিকাশ"]!==false,নগদ:!v.methods||v.methods["নগদ"]!==false,রকেট:!v.methods||v.methods["রকেট"]!==false}};const w=window.tapWinWithdrawSettings;$("w-amt").min=String(w.minAmount);$("w-amt").placeholder="সর্বনিম্ন "+w.minAmount+" টাকা";document.querySelectorAll(".wd-method").forEach(b=>{const on=w.methods[b.dataset.wmethod]!==false;b.hidden=!on;b.disabled=!on;if(!on&&$("w-method").value===b.dataset.wmethod){const first=Array.from(document.querySelectorAll(".wd-method")).find(x=>!x.hidden);if(first){$("w-method").value=first.dataset.wmethod;document.querySelectorAll(".wd-method").forEach(x=>x.classList.toggle("active",x===first));}}});const any=Object.values(w.methods).some(Boolean);$("w-go").disabled=!w.enabled||!any;$("w-go").textContent=!w.enabled?"Withdraw বন্ধ":!any?"কোনো মাধ্যম চালু নেই":"উইথড্র রিকোয়েস্ট পাঠান　➜";$("w-err").textContent=!w.enabled?"অ্যাডমিন সাময়িকভাবে Withdraw বন্ধ রেখেছেন।":!any?"অ্যাডমিন কোনো পেমেন্ট মাধ্যম চালু রাখেননি।":"";const hint=document.querySelector(".wd-hint");if(hint)hint.textContent="সর্বনিম্ন ৳"+w.minAmount+(w.maxAmount>0?" · সর্বোচ্চ ৳"+w.maxAmount:"");};document.querySelectorAll(".wd-method").forEach(b=>b.addEventListener("click",()=>{if(b.hidden||b.disabled)return;$("w-method").value=b.dataset.wmethod;document.querySelectorAll(".wd-method").forEach(x=>x.classList.toggle("active",x===b));}));
-function show(){let page=(location.hash||"#home").slice(1),valid=["home","tasks","refer","withdraw","account","support","how","games","car-racing"];if(!valid.includes(page))page="home";document.querySelectorAll(".view").forEach(v=>v.hidden=v.id!=="v-"+page);document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===page));if(page==="withdraw")renderWd();if(page==="refer")renderReferral();window.scrollTo(0,0)}
+function show(){let page=(location.hash||"#home").slice(1),valid=["home","tasks","refer","withdraw","account","vip","support","how","games","car-racing"];if(!valid.includes(page))page="home";document.querySelectorAll(".view").forEach(v=>v.hidden=v.id!=="v-"+page);document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===page));if(page==="withdraw")renderWd();if(page==="refer")renderReferral();window.scrollTo(0,0)}
 function go(page){location.hash=page}
 const demoInfo={tasks:["টাস্ক","এখানে বিভিন্ন টাস্কের ডেমো তথ্য দেখানো হবে।"],vip:["ভিআইপি","ভিআইপি সদস্যদের সুবিধা ও তথ্য এখানে ডেমো হিসেবে দেখানো হবে।"],support:["সাপোর্ট","সাহায্যের জন্য সাপোর্টের তথ্য এখানে দেখানো হবে।"],how:["কিভাবে কাজ করবেন","অ্যাকাউন্ট খুলুন, টাস্ক দেখুন এবং নিয়ম মেনে কাজ সম্পন্ন করুন। এটি আপাতত শুধু ডেমো তথ্য।"],games:["গেমস","এখানে গেম খেলার ডেমো ও গেম সম্পর্কিত তথ্য দেখানো হবে।"],extra:["এক্সট্রা ইনকাম","এখানে অতিরিক্ত আয়ের সুযোগের ডেমো তথ্য দেখানো হবে।"]};document.querySelectorAll("#home-demo-cards [data-demo]").forEach(btn=>btn.onclick=()=>{if(btn.dataset.demo==="tasks"){go("tasks");return;}if(btn.dataset.demo==="support"){go("support");return;}if(btn.dataset.demo==="how"){go("how");return;}if(btn.dataset.demo==="games"){go("games");return;}toast("Coming Soon");});$("home-demo-close").onclick=()=>{$("home-demo-detail").hidden=true;$("home-demo-cards").hidden=false;};$("support-back").onclick=()=>go("home");$("how-back").onclick=()=>go("home");$("games-back").onclick=()=>go("home");
-$("h-wd").onclick=$("a-wd").onclick=()=>go("withdraw");$("h-sc").onclick=()=>go("refer");
+$("h-wd").onclick=$("a-wd").onclick=()=>go("withdraw");$("h-sc").onclick=()=>go("refer");$("vip-help").onclick=()=>toast("মোট আয়ের প্রতি ১ টাকায় ১ XP ধরা হয়েছে। VIP Bonus এখনো চালু নয়।");$("vip-earn-btn").onclick=()=>go("tasks");
 function referralUrl(){return location.origin+location.pathname+"?ref="+encodeURIComponent(referralCode)}
 function renderReferral(){if(!$("h-code"))return;$("h-code").textContent=referralCode||"তৈরি হচ্ছে…";$("ref-bonus").textContent=money(referralBonus);$("h-ref-link").textContent=referralCode?referralUrl():"লিংক তৈরি হচ্ছে…";const approved=referralRows.filter(x=>x.status==="approved"&&x.credited===true);$("ref-total").textContent=bn(referralRows.length);$("ref-pending").textContent=bn(referralRows.filter(x=>x.status==="pending").length);$("ref-earned").textContent=money(approved.reduce((n,x)=>n+(Number(x.reward)||referralBonus),0));const host=$("ref-history");host.innerHTML="";if(!referralRows.length){host.textContent="এখনো কোনো রেফার নেই।";return;}referralRows.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).forEach(x=>{const row=document.createElement("div");row.className="ref-history-item";const who=document.createElement("span");who.textContent=x.name||x.email||"নতুন বন্ধু";const status=document.createElement("span");status.className="ref-status";status.textContent=x.status==="approved"?"অনুমোদিত":x.status==="rejected"?"বাতিল":"যাচাই অপেক্ষমাণ";status.style.color=x.status==="approved"?"#16835e":x.status==="rejected"?"#c03958":"#a36a00";row.append(who,status);host.append(row)});}
 window.renderReferral=renderReferral;window.setTapWinReferralCode=code=>{referralCode=String(code||"");renderReferral()};window.setTapWinReferralRows=rows=>{referralRows=Array.isArray(rows)?rows:[];$("h-refcount").textContent=bn(referralRows.length);renderReferral()};
